@@ -202,6 +202,36 @@ class AgentSettings(BaseModel):
         return self
 
 
+class RuleSettings(BaseModel):
+    """Kural tabanlı fraud tespit motoru (Rule Engine) eşikleri ve birleştirme modu."""
+
+    enabled: bool = True
+    mode: Literal["hybrid", "rules_only", "ml_only"] = Field(
+        "hybrid", description="hybrid: kural ∪ ML; rules_only: yalnızca kurallar; ml_only: kurallar bilgi amaçlı"
+    )
+    review_score: float = Field(0.40, ge=0, le=1, description="Kural skoru bu değerin üstündeyse REVIEW")
+    alert_score: float = Field(0.70, ge=0, le=1, description="Kural skoru bu değerin üstündeyse ALERT")
+    block_score: float = Field(0.90, ge=0, le=1, description="Kural skoru bu değerin üstündeyse BLOCK")
+
+    high_value_amount_try: float = Field(20_000, gt=0, description="R01/R12: yüksek tutar eşiği (TRY)")
+    velocity_max_tx_10m: int = Field(6, ge=2, description="R02: 10 dakikada izin verilen maks. işlem")
+    micro_amount_try: float = Field(25.0, gt=0, description="R03: mikro (kart deneme) işlem üst tutarı")
+    card_testing_min_burst: int = Field(3, ge=2, description="R03: 10 dk içinde min. önceki mikro işlem sayısı")
+    deviation_ratio: float = Field(8.0, gt=1, description="R04: hesap ortalamasına göre tutar sapma katı")
+    deviation_min_amount_try: float = Field(5_000, gt=0, description="R04: sapma kuralı için min. tutar")
+    new_receiver_max_age_days: float = Field(14.0, gt=0, description="R07: 'yeni alıcı' hesap yaşı üst sınırı")
+    new_receiver_min_amount_try: float = Field(5_000, gt=0, description="R07: min. tutar")
+    shared_device_min_accounts: int = Field(3, ge=2, description="R08: ortak cihazı kullanan min. hesap")
+    shared_ip_min_accounts: int = Field(4, ge=2, description="R09: ortak /24 IP bloğunu kullanan min. hesap")
+    mule_min_fan_in: int = Field(5, ge=2, description="R10: alıcıya 24 saatte gelen min. farklı gönderici")
+
+    @model_validator(mode="after")
+    def _check_order(self) -> RuleSettings:
+        if not self.review_score <= self.alert_score <= self.block_score:
+            raise ValueError("rules eşikleri review_score <= alert_score <= block_score sırasında olmalı")
+        return self
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="AEGIS_",
@@ -222,6 +252,7 @@ class Settings(BaseSettings):
     model: ModelSettings = Field(default_factory=ModelSettings)
     api: ApiSettings = Field(default_factory=ApiSettings)
     agent: AgentSettings = Field(default_factory=AgentSettings)
+    rules: RuleSettings = Field(default_factory=RuleSettings)
 
     @property
     def FRAUD_THRESHOLD(self) -> float:  # spesifikasyondaki isim (büyük harf bilinçli)
