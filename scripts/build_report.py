@@ -24,7 +24,8 @@ CSS = """
 body { font-family: 'Times New Roman', 'DejaVu Serif', serif; font-size: 11.5pt;
        line-height: 1.45; color: #111; }
 h1 { font-size: 26pt; color: #7a1530; margin: 6pt 0; }
-h2 { font-size: 16pt; border-bottom: 2px solid #7a1530; padding-bottom: 3pt; margin-top: 18pt; page-break-after: avoid; }
+h2 { font-size: 16pt; border-bottom: 2px solid #7a1530; padding-bottom: 3pt;
+     margin-top: 18pt; page-break-after: avoid; }
 h3 { font-size: 13pt; color: #7a1530; page-break-after: avoid; }
 h4 { font-size: 11.5pt; page-break-after: avoid; }
 table { border-collapse: collapse; width: 100%; margin: 8pt 0; font-size: 9.5pt; page-break-inside: auto; }
