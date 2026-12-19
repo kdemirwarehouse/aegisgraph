@@ -346,7 +346,7 @@ Masaüstü istemci **C# Windows Forms + DevExpress** ile geliştirilmektedir; su
 
 ## Ders raporu
 
-Ders şablonuna (Giriş → Proje Planı → Gerçekleştirme → Eksiklikler → Teslim → Sonuç → Kaynaklar) uygun rapor: [`docs/RAPOR.md`](docs/RAPOR.md) · PDF: [`docs/AegisGraph_Rapor.pdf`](docs/AegisGraph_Rapor.pdf) (`python scripts/build_report.py`).
+Ders şablonuna (Giriş → Proje Planı → Gerçekleştirme → Eksiklikler → Teslim → Sonuç → Kaynaklar) uygun rapor: [`docs/RAPOR.md`](docs/RAPOR.md).
 
 ## Lisans ve uyarı
 

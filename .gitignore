@@ -40,3 +40,6 @@ artifacts/*
 build/
 dist/
 *.exe
+
+# Ders raporu PDF çıktısı yalnızca yerelde tutulur (repoya girmez)
+docs/AegisGraph_Rapor.pdf
