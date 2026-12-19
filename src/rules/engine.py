@@ -148,7 +148,7 @@ RULES: tuple[Rule, ...] = (
         lambda f: f"tutar={_f(f, 'amount'):.2f} TRY, 10 dk={_f(f, 'tx_count_10m'):.0f} işlem",
     ),
     Rule(
-        "R04", "Tutar sapması", "ACCOUNT_TAKEOVER", Severity.MEDIUM, 0.35,
+        "R04", "Tutar sapması", "ACCOUNT_TAKEOVER", Severity.MEDIUM, 0.25,
         "İşlem tutarı hesabın tipik tutarının kat kat üzerinde",
         lambda f, c: (
             _f(f, "amount_to_user_avg_ratio") >= c.deviation_ratio and _f(f, "amount") >= c.deviation_min_amount_try
@@ -179,21 +179,15 @@ RULES: tuple[Rule, ...] = (
         lambda f: f"alıcı yaşı={_f(f, 'receiver_account_age_days'):.1f} gün, KYC={_f(f, 'receiver_kyc_level'):.0f}",
     ),
     Rule(
-        "R08", "Ortak cihaz ağı", "FRAUD_RING", Severity.HIGH, 0.55,
+        "R08", "Ortak cihaz ağı", "FRAUD_RING", Severity.HIGH, 0.35,
         "Aynı cihaz birden çok hesapta kullanılıyor",
         lambda f, c: _f(f, "shared_device_account_count") >= c.shared_device_min_accounts,
         lambda f: f"cihazı kullanan hesap sayısı={_f(f, 'shared_device_account_count'):.0f}",
     ),
     Rule(
-        "R09", "Ortak IP bloğu", "FRAUD_RING", Severity.MEDIUM, 0.30,
-        "Aynı /24 IP bloğu çok sayıda hesapta kullanılıyor",
-        lambda f, c: _f(f, "shared_ip_account_count") >= c.shared_ip_min_accounts,
-        lambda f: f"IP bloğunu kullanan hesap sayısı={_f(f, 'shared_ip_account_count'):.0f}",
-    ),
-    Rule(
-        "R10", "Katır hesap fan-in", "MONEY_MULE", Severity.HIGH, 0.55,
-        "Alıcıya 24 saatte çok sayıda farklı hesaptan para geliyor",
-        lambda f, c: _f(f, "receiver_unique_senders_24h") >= c.mule_min_fan_in,
+        "R10", "Katır hesap fan-in", "MONEY_MULE", Severity.HIGH, 0.60,
+        "Üye işyeri olmayan alıcıya 24 saatte çok sayıda farklı hesaptan para geliyor",
+        lambda f, c: _f(f, "receiver_is_merchant") < 1 and _f(f, "receiver_unique_senders_24h") >= c.mule_min_fan_in,
         lambda f: f"24 sa farklı gönderici={_f(f, 'receiver_unique_senders_24h'):.0f}",
     ),
     Rule(
@@ -201,6 +195,14 @@ RULES: tuple[Rule, ...] = (
         "Para, kısa sürede gönderene geri dönen bir döngü oluşturuyor",
         lambda f, c: _f(f, "short_cycle_risk") > 0 or _f(f, "has_reciprocal_flow") >= 1,
         lambda f: f"döngü riski={_f(f, 'short_cycle_risk'):.2f}, karşılıklı akış={_f(f, 'has_reciprocal_flow'):.0f}",
+    ),
+    Rule(
+        "R13", "Katır hub çıkışı (cash-out)", "MONEY_MULE", Severity.HIGH, 0.50,
+        "Çok kaynaktan para toplamış, çıkışı girişinden az olan hub hesaptan transfer",
+        lambda f, c: (
+            _f(f, "sender_in_degree") >= c.hub_min_in_degree and _f(f, "sender_in_out_ratio") >= c.hub_in_out_ratio
+        ),
+        lambda f: f"giriş/çıkış={_f(f, 'sender_in_out_ratio'):.1f}, gelen bağlantı={_f(f, 'sender_in_degree'):.0f}",
     ),
     Rule(
         "R12", "Gece yüksek tutar", "ACCOUNT_TAKEOVER", Severity.MEDIUM, 0.25,

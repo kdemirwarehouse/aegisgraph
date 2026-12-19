@@ -216,14 +216,17 @@ class RuleSettings(BaseModel):
     high_value_amount_try: float = Field(20_000, gt=0, description="R01/R12: yüksek tutar eşiği (TRY)")
     velocity_max_tx_10m: int = Field(6, ge=2, description="R02: 10 dakikada izin verilen maks. işlem")
     micro_amount_try: float = Field(25.0, gt=0, description="R03: mikro (kart deneme) işlem üst tutarı")
-    card_testing_min_burst: int = Field(3, ge=2, description="R03: 10 dk içinde min. önceki mikro işlem sayısı")
+    card_testing_min_burst: int = Field(4, ge=2, description="R03: 10 dk içinde min. işlem sayısı (val. ile seçildi)")
     deviation_ratio: float = Field(8.0, gt=1, description="R04: hesap ortalamasına göre tutar sapma katı")
     deviation_min_amount_try: float = Field(5_000, gt=0, description="R04: sapma kuralı için min. tutar")
     new_receiver_max_age_days: float = Field(14.0, gt=0, description="R07: 'yeni alıcı' hesap yaşı üst sınırı")
     new_receiver_min_amount_try: float = Field(5_000, gt=0, description="R07: min. tutar")
     shared_device_min_accounts: int = Field(3, ge=2, description="R08: ortak cihazı kullanan min. hesap")
-    shared_ip_min_accounts: int = Field(4, ge=2, description="R09: ortak /24 IP bloğunu kullanan min. hesap")
-    mule_min_fan_in: int = Field(5, ge=2, description="R10: alıcıya 24 saatte gelen min. farklı gönderici")
+    mule_min_fan_in: int = Field(
+        6, ge=2, description="R10: (üye işyeri olmayan) alıcıya 24 saatte gelen min. farklı gönderici"
+    )
+    hub_min_in_degree: int = Field(4, ge=1, description="R13: hub gönderenin min. gelen bağlantı sayısı")
+    hub_in_out_ratio: float = Field(3.0, gt=1, description="R13: hub gönderen giriş/çıkış derece oranı eşiği")
 
     @model_validator(mode="after")
     def _check_order(self) -> RuleSettings:
