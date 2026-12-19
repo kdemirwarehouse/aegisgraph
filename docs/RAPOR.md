@@ -327,6 +327,10 @@ Proje, kaynak kodlarla birlikte `Setup.exe` kurulum paketi olarak teslim edilir.
 
 > **[EKLENECEK]** Kurulum sihirbazının adım adım ekran görüntüleri (`docs/assets/kurulum/`).
 
+![Kurulumdan sonra açılan AegisGraph SOC panosu](assets/kurulum/01_dashboard.png)
+
+*Kurulu uygulamanın SOC panosu. İşlem ve alarm akışı, hesap ağı ve seçili işlemin risk gerekçeleri aynı ekranda görünür.*
+
 **Kaynak koddan çalıştırma**
 
 ```powershell
