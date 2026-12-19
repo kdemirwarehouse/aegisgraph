@@ -491,3 +491,16 @@ def test_rules_endpoint_lists_catalog_and_thresholds(api_env: ApiTestEnv) -> Non
     ids = [r["rule_id"] for r in body["rules"]]
     assert "R01" in ids and len(ids) == len(set(ids))
     assert body["thresholds"]["alert_score"] >= body["thresholds"]["review_score"]
+
+
+def test_pdf_endpoints(api_env: ApiTestEnv) -> None:
+    summary = api_env.client.get("/reports/summary.pdf")
+    assert summary.status_code == 200
+    assert summary.headers["content-type"] == "application/pdf"
+    assert summary.content.startswith(b"%PDF")
+    assert api_env.client.get("/alerts/99999999/report.pdf").status_code == 404
+    listing = api_env.client.get("/alerts").json()
+    if listing["items"]:
+        alert_id = listing["items"][0]["alert_id"]
+        resp = api_env.client.get(f"/alerts/{alert_id}/report.pdf")
+        assert resp.status_code == 200 and resp.content.startswith(b"%PDF")

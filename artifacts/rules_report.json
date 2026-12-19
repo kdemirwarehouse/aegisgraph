@@ -1,0 +1,409 @@
+{
+  "thresholds": {
+    "enabled": true,
+    "mode": "hybrid",
+    "review_score": 0.4,
+    "alert_score": 0.7,
+    "block_score": 0.9,
+    "high_value_amount_try": 20000,
+    "velocity_max_tx_10m": 6,
+    "micro_amount_try": 25.0,
+    "card_testing_min_burst": 4,
+    "deviation_ratio": 8.0,
+    "deviation_min_amount_try": 5000,
+    "new_receiver_max_age_days": 14.0,
+    "new_receiver_min_amount_try": 5000,
+    "shared_device_min_accounts": 3,
+    "mule_min_fan_in": 6,
+    "hub_min_in_degree": 4,
+    "hub_in_out_ratio": 3.0
+  },
+  "splits": {
+    "val": {
+      "n": 10874,
+      "n_fraud": 93,
+      "rules": {
+        "n": 10874,
+        "n_fraud": 93,
+        "per_rule": {
+          "R01": {
+            "name": "Yüksek tutar + yeni cihaz",
+            "typology": "ACCOUNT_TAKEOVER",
+            "flagged": 1,
+            "tp": 1,
+            "fp": 0,
+            "recall": 0.010752688172043012,
+            "precision": 1.0,
+            "fpr": 0.0
+          },
+          "R02": {
+            "name": "İşlem hızı patlaması",
+            "typology": "VELOCITY",
+            "flagged": 22,
+            "tp": 20,
+            "fp": 2,
+            "recall": 0.21505376344086022,
+            "precision": 0.9090909090909091,
+            "fpr": 0.00018551154809386884
+          },
+          "R03": {
+            "name": "Kart deneme (card testing)",
+            "typology": "CARD_TESTING",
+            "flagged": 41,
+            "tp": 24,
+            "fp": 17,
+            "recall": 0.25806451612903225,
+            "precision": 0.5853658536585366,
+            "fpr": 0.0015768481587978853
+          },
+          "R04": {
+            "name": "Tutar sapması",
+            "typology": "ACCOUNT_TAKEOVER",
+            "flagged": 137,
+            "tp": 19,
+            "fp": 118,
+            "recall": 0.20430107526881722,
+            "precision": 0.1386861313868613,
+            "fpr": 0.010945181337538261
+          },
+          "R05": {
+            "name": "Yabancı IP + yeni cihaz",
+            "typology": "ACCOUNT_TAKEOVER",
+            "flagged": 3,
+            "tp": 1,
+            "fp": 2,
+            "recall": 0.010752688172043012,
+            "precision": 0.3333333333333333,
+            "fpr": 0.00018551154809386884
+          },
+          "R06": {
+            "name": "Emülatör cihaz",
+            "typology": "ACCOUNT_TAKEOVER",
+            "flagged": 35,
+            "tp": 19,
+            "fp": 16,
+            "recall": 0.20430107526881722,
+            "precision": 0.5428571428571428,
+            "fpr": 0.0014840923847509507
+          },
+          "R07": {
+            "name": "Yeni ve düşük KYC'li alıcı",
+            "typology": "MONEY_MULE",
+            "flagged": 0,
+            "tp": 0,
+            "fp": 0,
+            "recall": 0.0,
+            "precision": NaN,
+            "fpr": 0.0
+          },
+          "R08": {
+            "name": "Ortak cihaz ağı",
+            "typology": "FRAUD_RING",
+            "flagged": 29,
+            "tp": 4,
+            "fp": 25,
+            "recall": 0.043010752688172046,
+            "precision": 0.13793103448275862,
+            "fpr": 0.0023188943511733605
+          },
+          "R10": {
+            "name": "Katır hesap fan-in",
+            "typology": "MONEY_MULE",
+            "flagged": 32,
+            "tp": 32,
+            "fp": 0,
+            "recall": 0.34408602150537637,
+            "precision": 1.0,
+            "fpr": 0.0
+          },
+          "R11": {
+            "name": "Dairesel para akışı",
+            "typology": "FRAUD_RING",
+            "flagged": 12,
+            "tp": 0,
+            "fp": 12,
+            "recall": 0.0,
+            "precision": 0.0,
+            "fpr": 0.001113069288563213
+          },
+          "R13": {
+            "name": "Katır hub çıkışı (cash-out)",
+            "typology": "MONEY_MULE",
+            "flagged": 10,
+            "tp": 7,
+            "fp": 3,
+            "recall": 0.07526881720430108,
+            "precision": 0.7,
+            "fpr": 0.00027826732214080325
+          },
+          "R12": {
+            "name": "Gece yüksek tutar",
+            "typology": "ACCOUNT_TAKEOVER",
+            "flagged": 2,
+            "tp": 0,
+            "fp": 2,
+            "recall": 0.0,
+            "precision": 0.0,
+            "fpr": 0.00018551154809386884
+          }
+        },
+        "combined_alert": {
+          "flagged": 51,
+          "tp": 36,
+          "fp": 15,
+          "recall": 0.3870967741935484,
+          "precision": 0.7058823529411765,
+          "fpr": 0.0013913366107040164
+        },
+        "combined_review": {
+          "flagged": 125,
+          "tp": 73,
+          "fp": 52,
+          "recall": 0.7849462365591398,
+          "precision": 0.584,
+          "fpr": 0.00482330025044059
+        },
+        "recall_by_scenario": {
+          "ACCOUNT_TAKEOVER": {
+            "n": 4,
+            "recall_at_alert": 0.25
+          },
+          "MONEY_MULE": {
+            "n": 53,
+            "recall_at_alert": 0.22641509433962265
+          },
+          "CARD_TESTING": {
+            "n": 36,
+            "recall_at_alert": 0.6388888888888888
+          }
+        }
+      },
+      "ml": {
+        "alert": {
+          "flagged": 81,
+          "tp": 81,
+          "fp": 0,
+          "recall": 0.8709677419354839,
+          "precision": 1.0,
+          "fpr": 0.0
+        },
+        "recall_by_scenario": {
+          "ACCOUNT_TAKEOVER": 1.0,
+          "MONEY_MULE": 0.7924528301886793,
+          "CARD_TESTING": 0.9722222222222222
+        }
+      },
+      "hybrid": {
+        "alert": {
+          "flagged": 96,
+          "tp": 81,
+          "fp": 15,
+          "recall": 0.8709677419354839,
+          "precision": 0.84375,
+          "fpr": 0.0013913366107040164
+        },
+        "recall_by_scenario": {
+          "ACCOUNT_TAKEOVER": 1.0,
+          "MONEY_MULE": 0.7924528301886793,
+          "CARD_TESTING": 0.9722222222222222
+        }
+      }
+    },
+    "test": {
+      "n": 13600,
+      "n_fraud": 140,
+      "rules": {
+        "n": 13600,
+        "n_fraud": 140,
+        "per_rule": {
+          "R01": {
+            "name": "Yüksek tutar + yeni cihaz",
+            "typology": "ACCOUNT_TAKEOVER",
+            "flagged": 16,
+            "tp": 9,
+            "fp": 7,
+            "recall": 0.06428571428571428,
+            "precision": 0.5625,
+            "fpr": 0.0005200594353640416
+          },
+          "R02": {
+            "name": "İşlem hızı patlaması",
+            "typology": "VELOCITY",
+            "flagged": 28,
+            "tp": 17,
+            "fp": 11,
+            "recall": 0.12142857142857143,
+            "precision": 0.6071428571428571,
+            "fpr": 0.0008172362555720654
+          },
+          "R03": {
+            "name": "Kart deneme (card testing)",
+            "typology": "CARD_TESTING",
+            "flagged": 58,
+            "tp": 19,
+            "fp": 39,
+            "recall": 0.1357142857142857,
+            "precision": 0.3275862068965517,
+            "fpr": 0.002897473997028232
+          },
+          "R04": {
+            "name": "Tutar sapması",
+            "typology": "ACCOUNT_TAKEOVER",
+            "flagged": 168,
+            "tp": 38,
+            "fp": 130,
+            "recall": 0.2714285714285714,
+            "precision": 0.2261904761904762,
+            "fpr": 0.009658246656760773
+          },
+          "R05": {
+            "name": "Yabancı IP + yeni cihaz",
+            "typology": "ACCOUNT_TAKEOVER",
+            "flagged": 6,
+            "tp": 6,
+            "fp": 0,
+            "recall": 0.04285714285714286,
+            "precision": 1.0,
+            "fpr": 0.0
+          },
+          "R06": {
+            "name": "Emülatör cihaz",
+            "typology": "ACCOUNT_TAKEOVER",
+            "flagged": 94,
+            "tp": 51,
+            "fp": 43,
+            "recall": 0.36428571428571427,
+            "precision": 0.5425531914893617,
+            "fpr": 0.0031946508172362555
+          },
+          "R07": {
+            "name": "Yeni ve düşük KYC'li alıcı",
+            "typology": "MONEY_MULE",
+            "flagged": 10,
+            "tp": 0,
+            "fp": 10,
+            "recall": 0.0,
+            "precision": 0.0,
+            "fpr": 0.0007429420505200594
+          },
+          "R08": {
+            "name": "Ortak cihaz ağı",
+            "typology": "FRAUD_RING",
+            "flagged": 132,
+            "tp": 52,
+            "fp": 80,
+            "recall": 0.37142857142857144,
+            "precision": 0.3939393939393939,
+            "fpr": 0.005943536404160475
+          },
+          "R10": {
+            "name": "Katır hesap fan-in",
+            "typology": "MONEY_MULE",
+            "flagged": 42,
+            "tp": 42,
+            "fp": 0,
+            "recall": 0.3,
+            "precision": 1.0,
+            "fpr": 0.0
+          },
+          "R11": {
+            "name": "Dairesel para akışı",
+            "typology": "FRAUD_RING",
+            "flagged": 42,
+            "tp": 22,
+            "fp": 20,
+            "recall": 0.15714285714285714,
+            "precision": 0.5238095238095238,
+            "fpr": 0.0014858841010401188
+          },
+          "R13": {
+            "name": "Katır hub çıkışı (cash-out)",
+            "typology": "MONEY_MULE",
+            "flagged": 20,
+            "tp": 11,
+            "fp": 9,
+            "recall": 0.07857142857142857,
+            "precision": 0.55,
+            "fpr": 0.0006686478454680535
+          },
+          "R12": {
+            "name": "Gece yüksek tutar",
+            "typology": "ACCOUNT_TAKEOVER",
+            "flagged": 11,
+            "tp": 9,
+            "fp": 2,
+            "recall": 0.06428571428571428,
+            "precision": 0.8181818181818182,
+            "fpr": 0.00014858841010401187
+          }
+        },
+        "combined_alert": {
+          "flagged": 101,
+          "tp": 70,
+          "fp": 31,
+          "recall": 0.5,
+          "precision": 0.693069306930693,
+          "fpr": 0.0023031203566121843
+        },
+        "combined_review": {
+          "flagged": 242,
+          "tp": 130,
+          "fp": 112,
+          "recall": 0.9285714285714286,
+          "precision": 0.5371900826446281,
+          "fpr": 0.008320950965824666
+        },
+        "recall_by_scenario": {
+          "FRAUD_RING": {
+            "n": 32,
+            "recall_at_alert": 0.78125
+          },
+          "ACCOUNT_TAKEOVER": {
+            "n": 26,
+            "recall_at_alert": 0.4230769230769231
+          },
+          "MONEY_MULE": {
+            "n": 57,
+            "recall_at_alert": 0.24561403508771928
+          },
+          "CARD_TESTING": {
+            "n": 25,
+            "recall_at_alert": 0.8
+          }
+        }
+      },
+      "ml": {
+        "alert": {
+          "flagged": 134,
+          "tp": 124,
+          "fp": 10,
+          "recall": 0.8857142857142857,
+          "precision": 0.9253731343283582,
+          "fpr": 0.0007429420505200594
+        },
+        "recall_by_scenario": {
+          "FRAUD_RING": 0.9375,
+          "ACCOUNT_TAKEOVER": 1.0,
+          "MONEY_MULE": 0.7543859649122807,
+          "CARD_TESTING": 1.0
+        }
+      },
+      "hybrid": {
+        "alert": {
+          "flagged": 156,
+          "tp": 125,
+          "fp": 31,
+          "recall": 0.8928571428571429,
+          "precision": 0.8012820512820513,
+          "fpr": 0.0023031203566121843
+        },
+        "recall_by_scenario": {
+          "FRAUD_RING": 0.96875,
+          "ACCOUNT_TAKEOVER": 1.0,
+          "MONEY_MULE": 0.7543859649122807,
+          "CARD_TESTING": 1.0
+        }
+      }
+    }
+  }
+}

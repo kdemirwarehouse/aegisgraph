@@ -10,7 +10,7 @@ from datetime import datetime
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Query, Request, status
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, IPvAnyAddress, model_validator
 
 from src.api.scoring_service import Decision, ScoringService, StreamEvent
@@ -511,6 +511,41 @@ def get_investigation(
     except KeyError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     return InvestigationResponse(**data)
+
+
+@router.get("/alerts/{alert_id}/report.pdf", tags=["raporlar"], response_class=Response)
+def alert_report_pdf(alert_id: int, service: ServiceDep) -> Response:
+    """Alarm için gerekçeler ve (varsa) otonom soruşturma özetini içeren PDF raporu üretir."""
+    from src.reports.pdf import build_alert_report_pdf
+
+    try:
+        alert = service.get_alert(alert_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    try:
+        investigation: dict[str, Any] | None = service.get_investigation(alert_id)
+    except KeyError:
+        investigation = None
+    pdf = build_alert_report_pdf(alert, investigation)
+    return Response(
+        content=pdf,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'inline; filename="alarm-{alert_id}.pdf"'},
+    )
+
+
+@router.get("/reports/summary.pdf", tags=["raporlar"], response_class=Response)
+def summary_report_pdf(service: ServiceDep, limit: Annotated[int, Query(ge=1, le=500)] = 200) -> Response:
+    """Son alarmların durum ve kural dağılımını içeren yönetici özet PDF'i üretir."""
+    from src.reports.pdf import build_summary_report_pdf
+
+    items = service.list_alerts(limit=limit)["items"]
+    pdf = build_summary_report_pdf(items, rule_mode=service.settings.rules.mode)
+    return Response(
+        content=pdf,
+        media_type="application/pdf",
+        headers={"Content-Disposition": 'inline; filename="aegisgraph-ozet.pdf"'},
+    )
 
 
 @router.get("/graph/{account_id}", response_model=AccountGraphResponse, tags=["graf"])

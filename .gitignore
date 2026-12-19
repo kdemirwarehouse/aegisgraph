@@ -24,6 +24,8 @@ artifacts/*
 !artifacts/report.md
 !artifacts/metrics.json
 !artifacts/feature_importance.csv
+!artifacts/rules_report.md
+!artifacts/rules_report.json
 *.pkl
 *.joblib
 
