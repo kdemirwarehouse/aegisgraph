@@ -17,8 +17,6 @@ TEKNOLOJİ FAKÜLTESİ<br>Yazılım Mühendisliği Bölümü
 
 **Geliştiren**<br>240541007 Abdulkadir DEMİR
 
-**Proje Yürütücüleri**<br>Dr. Öğr. Üyesi V. Cem BAYDOĞAN<br>Arş. Gör. Beyzanur DURMUŞ
-
 **ARALIK – 2026**
 
 </div>
