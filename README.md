@@ -19,18 +19,14 @@ pinned: false
 ![Rules](https://img.shields.io/badge/kural%20motoru-12%20kural-9b1c3b)
 ![LightGBM](https://img.shields.io/badge/model-LightGBM%20%2B%20SHAP-green)
 ![FastAPI](https://img.shields.io/badge/API-FastAPI%20%2B%20SSE-009688)
-![C#](https://img.shields.io/badge/istemci-C%23%20WinForms%20%2B%20DevExpress-512bd4)
 [![CI](https://github.com/kdemirwarehouse/aegisgraph/actions/workflows/ci.yml/badge.svg)](https://github.com/kdemirwarehouse/aegisgraph/actions/workflows/ci.yml)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
 > 🚀 **Canlı demo:** [huggingface.co/spaces/kdemirwarehouse/aegisgraph](https://huggingface.co/spaces/kdemirwarehouse/aegisgraph) — kurulum gerektirmeden SOC panosunu açıp simülatör butonlarıyla canlı fraud trafiği başlatabilirsiniz.
 
-![AegisGraph SOC Panosu](docs/assets/screens/01_dashboard_genel.png)
-*Canlı SOC panosu: SSE işlem/alarm akışı (sol), dolandırıcılık ağı haritası (orta), kural + SHAP gerekçeleri ve otonom soruşturma (sağ).*
-
 ## İçindekiler
 
-[Neden kural tabanlı?](#neden-kural-tabanlı) · [Kural motoru](#kural-motoru) · [Sonuçlar](#sonuçlar) · [Ekran görüntüleri](#ekran-görüntüleri) · [Literatür](#literatürdeki-dayanaklar) · [Kurulum](#kurulum) · [API](#soc-dashboard-ve-gerçek-zamanlı-api) · [PDF çıktıları](#pdf-çıktıları) · [UML ve ER](#uml-ve-er-diyagramları) · [Windows kurulumu](#windows-kurulum-paketi-setupexe) · [C# arayüzü](#c-windows-forms--devexpress-arayüzü) · [Rapor](#ders-raporu)
+[Neden kural tabanlı?](#neden-kural-tabanlı) · [Kural motoru](#kural-motoru) · [Sonuçlar](#sonuçlar) · [Arayüz ve ekran görüntüleri](#arayüz-ve-ekran-görüntüleri) · [Literatür](#literatürdeki-dayanaklar) · [Kurulum](#kurulum) · [API](#soc-dashboard-ve-gerçek-zamanlı-api) · [PDF çıktıları](#pdf-çıktıları) · [UML ve ER](#uml-ve-er-diyagramları) · [Windows kurulumu](#windows-kurulum-paketi-setupexe) · [C# arayüzü](#c-windows-forms--devexpress-arayüzü) · [Rapor](#ders-raporu)
 
 ## Neden kural tabanlı?
 
@@ -106,16 +102,16 @@ Zaman bazlı **test bölmesi**: 13 600 işlem, 140 dolandırıcılık (%1.03). A
 
 Ayrıntılı kural bazında tablo: [`artifacts/rules_report.md`](artifacts/rules_report.md). ML metrikleri: [`artifacts/report.md`](artifacts/report.md).
 
-## Ekran görüntüleri
+## Arayüz ve ekran görüntüleri
 
-| | |
-| :---: | :---: |
-| ![Alarm detayı](docs/assets/screens/02_alarm_detay_kural_ve_shap.png) | ![Otonom soruşturma](docs/assets/screens/03_otonom_sorusturma.png) |
-| *Alarm detayı: SHAP (DAVRANIŞ/GRAF) ve **KURAL** rozetli gerekçeler* | *Otonom soruşturma ajanı ve analist kararı (HITL)* |
-| ![Swagger](docs/assets/screens/04_api_swagger.png) | ![PDF](docs/assets/ciktilar/ornek_alarm_raporu.png) |
-| *Otomatik OpenAPI dokümanı (`/docs`)* | *Alarm PDF raporu* |
+FastAPI sunucusu çalışırken web arayüzü `http://127.0.0.1:8000/dashboard` adresinden açılır.
 
-Görüntüler `python scripts/capture_screenshots.py` ile yeniden üretilebilir.
+1. **Durum özeti ve canlı akış.** Üst kartlar işlem sayısını, açık veya incelenen alarmları, riskli tutarı ve ortalama gecikmeyi gösterir. Sol paneldeki SSE akışı alarm ve SAR kayıtlarına göre filtrelenebilir.
+2. **Hesap ağı haritası.** Seçilen işlemin gönderici veya alıcı hesabı etrafındaki bağlantılar bir ya da iki adım derinlikte incelenebilir.
+3. **Alarm inceleme ve analist kararı.** Kural isabetleri, SHAP gerekçeleri ve varsa SAR özeti aynı panelde görüntülenir. Analist alarm hakkındaki kararını burada kaydeder.
+4. **Demo trafiği.** Normal akış, dolandırıcılık halkası, hesap ele geçirme ve kart deneme senaryoları sentetik işlem üreterek panoyu besler.
+
+> Web arayüzünün görüntülerini otomatik üretmek için yerel demo sunucusunu çalıştırın. Playwright ve Chrome kuruluysa `python scripts/capture_screenshots.py --base http://127.0.0.1:8000` komutunu kullanın. Betik demo senaryolarını tetikler ve pano, alarm detayı, soruşturma ve Swagger görüntülerini `docs/assets/screens/` klasörüne kaydeder. Edge için `--channel msedge` seçeneğini ekleyebilirsiniz.
 
 ## Literatürdeki dayanaklar
 
@@ -342,7 +338,7 @@ java -jar plantuml.jar -tpng docs/diagrams/*.puml
 
 ## C# Windows Forms + DevExpress arayüzü
 
-Masaüstü istemci **C# Windows Forms + DevExpress** ile geliştirilmektedir; sunucuyu REST/SSE ile tüketir. API sözleşmesi, form listesi, kontrol eşleştirmesi ve örnek C# iskeleti: [`docs/DEVEXPRESS_ARAYUZ.md`](docs/DEVEXPRESS_ARAYUZ.md).
+Planlanan **C# Windows Forms + DevExpress** masaüstü istemcisi, sunucuya REST/SSE üzerinden bağlanacak. API sözleşmesi, form listesi, kontrol eşleştirmesi ve örnek C# iskeleti [DevExpress arayüz rehberinde](docs/DEVEXPRESS_ARAYUZ.md) yer alır.
 
 ## Ders raporu
 
