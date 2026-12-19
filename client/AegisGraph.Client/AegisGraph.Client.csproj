@@ -14,4 +14,9 @@
     <PackageReference Include="DevExpress.Win.PdfViewer" Version="26.1.7" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Using Include="System.Net.Http" />
+    <Using Include="System.IO" />
+  </ItemGroup>
+
 </Project>

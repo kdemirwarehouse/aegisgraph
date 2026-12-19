@@ -1,16 +1,18 @@
+using AegisGraph.Client.Forms;
+using AegisGraph.Client.Services;
+
 namespace AegisGraph.Client;
 
-static class Program
+internal static class Program
 {
-    /// <summary>
-    ///  The main entry point for the application.
-    /// </summary>
+    /// <summary>Sunucu adresi: ilk argüman, AEGIS_URL ortam değişkeni veya varsayılan.</summary>
     [STAThread]
-    static void Main()
+    private static void Main(string[] args)
     {
-        // To customize application configuration such as set high DPI settings or default font,
-        // see https://aka.ms/applicationconfiguration.
         ApplicationConfiguration.Initialize();
-        Application.Run(new Form1());
-    }    
+        DevExpress.LookAndFeel.UserLookAndFeel.Default.SetSkinStyle(DevExpress.LookAndFeel.SkinStyle.WXICompact);
+        var url = args.FirstOrDefault() ?? Environment.GetEnvironmentVariable("AEGIS_URL") ?? "http://127.0.0.1:8000";
+        Session.Api = new ApiClient(url, Environment.GetEnvironmentVariable("AEGIS_API_KEY"));
+        Application.Run(new FrmAna());
+    }
 }
