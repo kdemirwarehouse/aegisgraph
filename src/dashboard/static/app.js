@@ -288,16 +288,19 @@
 
     const maxShap = Math.max(...reasons.map((r) => Math.abs(Number(r.shap_value || 0))), 0.1);
     els.shapContainer.innerHTML = reasons
-      .slice(0, 3)
+      .slice(0, 6)
       .map((reason) => {
         const val = Number(reason.shap_value || 0);
         const pct = Math.min(100, Math.max(8, Math.round((Math.abs(val) / maxShap) * 100)));
         const isGraph = reason.family === "graph";
-        const badgeCls = isGraph
-          ? "bg-purple-500/20 text-purple-300 border-purple-500/40"
-          : "bg-cyan-500/20 text-cyan-300 border-cyan-500/40";
-        const barCls = isGraph ? "bg-purple-500" : "bg-cyan-500";
-        const familyLabel = isGraph ? "GRAF" : "DAVRANIŞ";
+        const isRule = reason.family === "rule";
+        const badgeCls = isRule
+          ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
+          : isGraph
+            ? "bg-purple-500/20 text-purple-300 border-purple-500/40"
+            : "bg-cyan-500/20 text-cyan-300 border-cyan-500/40";
+        const barCls = isRule ? "bg-amber-500" : isGraph ? "bg-purple-500" : "bg-cyan-500";
+        const familyLabel = isRule ? "KURAL" : isGraph ? "GRAF" : "DAVRANIŞ";
         return `
           <div class="rounded-lg border border-slate-800 bg-slate-950/60 p-2">
             <div class="flex items-start justify-between gap-2 text-xs">

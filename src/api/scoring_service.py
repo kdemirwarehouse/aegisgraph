@@ -50,6 +50,7 @@ from src.features.tabular_features import (
     DeviceProfile,
 )
 from src.models.scorer import RiskScorer
+from src.rules.engine import DECISION_ORDER, RuleEngine, RuleResult
 
 logger = logging.getLogger(__name__)
 
@@ -219,6 +220,7 @@ class ScoringService:
             extractor=self.extractor,
             settings=self.settings,
         )
+        self.rules = RuleEngine(self.settings)
         self._lock = threading.RLock()
         self._sim_lock = threading.Lock()
         self._sim_seq = 0
@@ -276,6 +278,38 @@ class ScoringService:
         if risk_score >= thresholds.review_score:
             return Decision.REVIEW
         return Decision.ALLOW
+
+    def _combine(
+        self,
+        score_res: Any,
+        rule_res: RuleResult | None,
+        shap_reasons: list[dict[str, Any]],
+    ) -> tuple[float, bool, Decision, list[dict[str, Any]]]:
+        """ML ve kural çıktısını `settings.rules.mode` politikasına göre tek karara indirger."""
+        ml_risk = float(score_res.risk_score)
+        mode = self.settings.rules.mode
+        if rule_res is None:
+            return ml_risk, bool(score_res.is_alert), self._decide(ml_risk), shap_reasons
+
+        rule_reasons = [h.to_reason() for h in rule_res.hits]
+        rule_alert = DECISION_ORDER[rule_res.decision.value] >= DECISION_ORDER["ALERT"]
+        if mode == "rules_only":
+            risk, is_alert, reasons = rule_res.score, rule_alert, rule_reasons
+            decision = Decision(rule_res.decision.value)
+        elif mode == "ml_only":
+            risk, is_alert, reasons = ml_risk, bool(score_res.is_alert), shap_reasons
+            decision = self._decide(ml_risk)
+        else:  # hybrid: iki katmandan daha sıkı olan karar geçerli
+            risk = max(ml_risk, rule_res.score)
+            is_alert = bool(score_res.is_alert) or rule_alert
+            reasons = shap_reasons + rule_reasons
+            ml_decision = self._decide(ml_risk)
+            decision = (
+                ml_decision
+                if DECISION_ORDER[ml_decision.value] >= DECISION_ORDER[rule_res.decision.value]
+                else Decision(rule_res.decision.value)
+            )
+        return risk, is_alert, decision, reasons
 
     def _next_timestamp(self) -> datetime:
         now_ts = datetime.now(UTC).replace(tzinfo=None).timestamp()
@@ -511,7 +545,13 @@ class ScoringService:
             reasons: list[dict[str, Any]] = explanation_dict["top_factors"] if explanation_dict else []
             graph_score = round(float(explanation_dict["graph_contribution_share"]), 4) if explanation_dict else 0.0
             ml_score = round(float(score_res.risk_score), 6)
-            decision = self._decide(score_res.risk_score)
+
+            # Kural tabanlı katman: aynı point-in-time özellikler üzerinde deterministik kurallar
+            rule_res: RuleResult | None = None
+            rule_cfg = self.settings.rules
+            if rule_cfg.enabled and score_res.features is not None:
+                rule_res = self.rules.evaluate(score_res.features)
+            risk_score, is_alert, decision, reasons = self._combine(score_res, rule_res, reasons)
 
             alert_id: int | None = None
             sender_iban: str | None = None
@@ -530,10 +570,10 @@ class ScoringService:
                     ip_address=ip_address,
                     geo_city=geo_city,
                     geo_country=geo_country,
-                    risk_score=score_res.risk_score,
+                    risk_score=risk_score,
                     ml_score=ml_score,
                     graph_score=graph_score,
-                    is_alert=score_res.is_alert,
+                    is_alert=is_alert,
                     reasons=reasons,
                 )
 
@@ -547,11 +587,14 @@ class ScoringService:
             "currency": currency,
             "channel": channel_enum.value,
             "transaction_type": tx_type_enum.value,
-            "risk_score": round(float(score_res.risk_score), 6),
+            "risk_score": round(float(risk_score), 6),
             "ml_score": ml_score,
             "graph_score": graph_score,
+            "rule_score": round(rule_res.score, 6) if rule_res else 0.0,
+            "rule_decision": rule_res.decision.value if rule_res else "ALLOW",
+            "rule_hits": rule_res.to_dict()["hits"] if rule_res else [],
             "decision": decision.value,
-            "is_alert": score_res.is_alert,
+            "is_alert": is_alert,
             "alert_id": alert_id,
             "investigation_id": None,
             "reasons": reasons,
@@ -589,14 +632,16 @@ class ScoringService:
                 "risk_score": result["risk_score"],
                 "ml_score": ml_score,
                 "graph_score": graph_score,
+                "rule_score": result["rule_score"],
+                "rule_hits": result["rule_hits"],
                 "decision": decision.value,
-                "is_alert": score_res.is_alert,
+                "is_alert": is_alert,
                 "alert_id": alert_id,
                 "reasons": reasons,
                 "latency_ms": result["latency_ms"],
             }
             self.broadcaster.publish("transaction", stream_payload)
-            if score_res.is_alert:
+            if is_alert:
                 self.broadcaster.publish(
                     "alert",
                     {
@@ -621,7 +666,7 @@ class ScoringService:
                     persist
                     and self.engine is not None
                     and alert_id is not None
-                    and score_res.risk_score >= self.settings.agent.auto_investigate_min_score
+                    and risk_score >= self.settings.agent.auto_investigate_min_score
                 ):
                     # Ajan hatası skorlama yanıtını asla düşürmez; alarm zaten kaydedilmiştir
                     try:

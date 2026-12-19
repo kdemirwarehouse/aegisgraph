@@ -35,6 +35,7 @@ class ScoreResult:
     is_alert: bool
     explanation: Explanation | None
     latency_ms: float
+    features: Mapping[str, float] | None = None  # kural motoru için aynı point-in-time özellikler
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -98,7 +99,7 @@ class RiskScorer:
         feats = extractor.transform_one(tx, update_state=update_state)
         result = self.score_features(feats, transaction_id=tx.get("transaction_id"))
         return ScoreResult(result.transaction_id, result.risk_score, result.is_alert, result.explanation,
-                           (time.perf_counter() - t0) * 1e3)
+                           (time.perf_counter() - t0) * 1e3, features=feats)
 
 
 def write_alerts(

@@ -95,8 +95,18 @@ class FactorReasonModel(BaseModel):
     feature: str
     value: float | None
     shap_value: float
-    family: Literal["graph", "tabular"]
+    family: Literal["graph", "tabular", "rule"]
     description: str
+
+
+class RuleHitModel(BaseModel):
+    rule_id: str
+    name: str
+    typology: str
+    severity: str
+    weight: float
+    description: str
+    evidence: str
 
 
 class ExplanationModel(BaseModel):
@@ -120,6 +130,9 @@ class TransactionScoreResponse(BaseModel):
     risk_score: float
     ml_score: float
     graph_score: float
+    rule_score: float = 0.0
+    rule_decision: str = "ALLOW"
+    rule_hits: list[RuleHitModel] = Field(default_factory=list)
     decision: Decision
     is_alert: bool
     alert_id: int | None
@@ -257,6 +270,28 @@ class SimulatorRunResponse(BaseModel):
 # --------------------------------------------------------------------------- #
 # Uçlar (Endpoints)
 # --------------------------------------------------------------------------- #
+@router.get("/rules", tags=["kurallar"])
+def list_rules(service: ServiceDep) -> dict[str, Any]:
+    """Kural kataloğunu (kimlik, tipoloji, şiddet, ağırlık) ve geçerli eşikleri döndürür."""
+    cfg = service.settings.rules
+    return {
+        "enabled": cfg.enabled,
+        "mode": cfg.mode,
+        "thresholds": cfg.model_dump(),
+        "rules": [
+            {
+                "rule_id": rule.rule_id,
+                "name": rule.name,
+                "typology": rule.typology,
+                "severity": rule.severity.value,
+                "weight": rule.weight,
+                "description": rule.description_tr,
+            }
+            for rule in service.rules.rules
+        ],
+    }
+
+
 @router.get("/health", response_model=HealthResponse, tags=["sistem"])
 def health_check(service: ServiceDep) -> HealthResponse:
     """Servis sağlık durumunu ve aktif karar eşiklerini döndürür."""

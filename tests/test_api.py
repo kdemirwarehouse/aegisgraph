@@ -201,7 +201,10 @@ def test_score_transaction_normal_and_fraud_alert(api_env: ApiTestEnv) -> None:
     assert fraud_data["decision"] in {"ALERT", "BLOCK"}
     assert fraud_data["alert_id"] is not None
     assert 0.0 <= fraud_data["graph_score"] <= 1.0
-    assert 1 <= len(fraud_data["reasons"]) <= 3
+    shap_reasons = [r for r in fraud_data["reasons"] if r["family"] != "rule"]
+    rule_reasons = [r for r in fraud_data["reasons"] if r["family"] == "rule"]
+    assert 1 <= len(shap_reasons) <= 3
+    assert len(rule_reasons) == len(fraud_data["rule_hits"])
     assert all(r["shap_value"] > 0 and r["description"] for r in fraud_data["reasons"])
 
     with session_scope(api_env.engine) as session:
@@ -478,3 +481,13 @@ def test_write_endpoints_require_api_key_when_configured(api_env: ApiTestEnv, mo
     assert client.patch("/alerts/987654", json=payload, headers={"X-API-Key": "s3cret-key"}).status_code == 404
     # Okuma uçları anahtar istemez
     assert client.get("/alerts").status_code == 200
+
+
+def test_rules_endpoint_lists_catalog_and_thresholds(api_env: ApiTestEnv) -> None:
+    resp = api_env.client.get("/rules")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["mode"] in {"hybrid", "rules_only", "ml_only"}
+    ids = [r["rule_id"] for r in body["rules"]]
+    assert "R01" in ids and len(ids) == len(set(ids))
+    assert body["thresholds"]["alert_score"] >= body["thresholds"]["review_score"]
