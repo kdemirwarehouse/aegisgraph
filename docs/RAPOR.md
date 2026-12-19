@@ -25,14 +25,6 @@ TEKNOLOJİ FAKÜLTESİ<br>Yazılım Mühendisliği Bölümü
 
 <div class="pagebreak"></div>
 
-## ÖNSÖZ VE TEŞEKKÜR
-
-Hayatım boyunca ve bu çalışma süresince desteklerini esirgemeyen ailem ve arkadaşlarıma teşekkürü bir borç bilirim. Bu projeyi gerçekleştirme aşamasında yararlandığım her kaynağı kaynaklar kısmında bildirdiğimi taahhüt ederim.
-
-**Abdulkadir DEMİR**
-
-<div class="pagebreak"></div>
-
 ## 1. GİRİŞ
 
 ### 1.1. Projenin Tanıtılması
