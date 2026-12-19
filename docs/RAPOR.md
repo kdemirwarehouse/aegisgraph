@@ -127,7 +127,7 @@ Aşağıdaki çizelge, deponun commit geçmişindeki gerçek tarihlerden türeti
 | N4 | **Tekrarlanabilirlik** | Tüm rastgelelik tohumlu (`default_rng(seed)`) |
 | N5 | **Sızıntısız değerlendirme** | Zaman bazlı train/val/test, etiket sütunları özellik üretimine giremez |
 | N6 | **Taşınabilirlik** | Python 3.10/3.11, Docker, Windows kurulum paketi |
-| N7 | **Kalite güvencesi** | 98+ otomatik test, `ruff`, GitHub Actions CI |
+| N7 | **Kalite güvencesi** | 102 otomatik test, `ruff`, GitHub Actions CI |
 
 ### 2.5. UML Diyagramları
 
@@ -335,7 +335,7 @@ pip install -r requirements-dev.txt
 python -m src.generator.synthetic_data ; python -m src.models.train
 python -m src.api.main            # http://127.0.0.1:8000
 python -m src.rules.benchmark     # kural başarım raporu
-pytest                            # 98+ test
+pytest                            # 102 test
 ```
 
 <div class="pagebreak"></div>
@@ -349,7 +349,7 @@ pytest                            # 98+ test
 - Kurallar, ML ve graf katmanları **ayrı ve değiştirilebilir**; mod tek ayarla seçilir.
 - Kurallar sayısal olarak ölçülür; zayıf kurallar veriyle **budanır** (R09 çıkarıldı, R10 düzeltildi).
 - Zaman bazlı değerlendirme ve etiket sızıntısı koruması sayesinde sonuçlar dürüsttür.
-- 98+ otomatik test ve CI ile geliştirme güvenlidir.
+- 102 otomatik test ve CI ile geliştirme güvenlidir.
 
 **Eksileri**
 - Veri sentetiktir; kural eşikleri gerçek müşteri davranışına yeniden ayarlanmalıdır.
