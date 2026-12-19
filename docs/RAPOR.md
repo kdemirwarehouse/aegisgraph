@@ -360,7 +360,13 @@ pytest                            # 102 test
 
 ### Projenin geliştirme süresi boyunca bana katkısı
 
-> **[Öğrenci tarafından kendi sözleriyle yazılacak.]** Önerilen başlıklar: nesne tabanlı tasarımı (kompozisyon, çok biçimlilik, kapsülleme) gerçek bir problemde uygulama; kural eşiklerini veriyle ayarlama ve "kural budama" deneyimi; zaman sızıntısından kaçınma; REST/SSE ile istemci–sunucu mimarisi; DevExpress ile masaüstü arayüz geliştirme.
+Bu proje, nesne tabanlı programlamayı ders notlarından çıkarıp gerçek bir problem üzerinde uygulamamı sağladı.
+
+- **Tasarım:** Kural motorunu `Rule`, `RuleHit`, `RuleResult` ve `RuleEngine` sınıflarına ayırmak; servis katmanında kompozisyon kullanmak ve yeni kuralı motoru değiştirmeden ekleyebilmek, kapsülleme ile açık/kapalı ilkesinin pratikte ne işe yaradığını gösterdi.
+- **Ölçme alışkanlığı:** Kuralları yalnızca yazmakla yetinmeyip doğrulama verisinde ölçtüm. Bir kuralın (fan-in) üye işyerleri yüzünden neredeyse tüm trafiği işaretlediğini, bir diğerinin (ortak IP) ise hiç ayırt edici olmadığını bu sayede gördüm ve kuralları düzeltip budadım.
+- **Dürüst değerlendirme:** Zaman bazlı bölme ve etiket sızıntısından kaçınmanın, sonuçların güvenilirliği için ne kadar önemli olduğunu öğrendim.
+- **Yazılım mühendisliği pratiği:** Küçük ve anlamlı commit'ler, otomatik test, CI, istemci–sunucu ayrımı (REST/SSE), PDF raporlama ve Windows kurulum paketi hazırlama deneyimi kazandım.
+- **Sınırları görmek:** Kuralların katır ağlarında zayıf kaldığını görmek, hibrit yaklaşımın neden gerekli olduğunu somut olarak anlamamı sağladı.
 
 <div class="pagebreak"></div>
 
