@@ -10,41 +10,132 @@ app_file: app.py
 pinned: false
 ---
 
-# 🛡️ AegisGraph
+# 🛡️ AegisGraph — Kural Tabanlı Dolandırıcılık (Fraud) Tespit Sistemi
 
-Hibrit (ML + Graf Analizi) ve otonom gerçek zamanlı dolandırıcılık tespit sistemi.
+**YMH219 Nesne Tabanlı Programlama — Dönem Sonu Projesi.** Açıklanabilir bir **kural motoru** çekirdeğine, isteğe bağlı olarak makine öğrenmesi (LightGBM + SHAP) ve graf analizi katmanı ekleyen, gerçek zamanlı bir bankacılık dolandırıcılık tespit sistemi.
 
 [![Live Demo](https://img.shields.io/badge/%F0%9F%A4%97%20Live%20Demo-Hugging%20Face%20Spaces-yellow)](https://huggingface.co/spaces/kdemirwarehouse/aegisgraph)
 ![Python](https://img.shields.io/badge/python-3.11-blue)
+![Rules](https://img.shields.io/badge/kural%20motoru-12%20kural-9b1c3b)
 ![LightGBM](https://img.shields.io/badge/model-LightGBM%20%2B%20SHAP-green)
 ![FastAPI](https://img.shields.io/badge/API-FastAPI%20%2B%20SSE-009688)
+![C#](https://img.shields.io/badge/istemci-C%23%20WinForms%20%2B%20DevExpress-512bd4)
 [![CI](https://github.com/kdemirwarehouse/aegisgraph/actions/workflows/ci.yml/badge.svg)](https://github.com/kdemirwarehouse/aegisgraph/actions/workflows/ci.yml)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
-> 🚀 **Canlı demo:** [huggingface.co/spaces/kdemirwarehouse/aegisgraph](https://huggingface.co/spaces/kdemirwarehouse/aegisgraph) — kurulum gerektirmeden SOC Dashboard'u açıp simülatör butonlarıyla canlı fraud trafiği başlatabilirsiniz.
+> 🚀 **Canlı demo:** [huggingface.co/spaces/kdemirwarehouse/aegisgraph](https://huggingface.co/spaces/kdemirwarehouse/aegisgraph) — kurulum gerektirmeden SOC panosunu açıp simülatör butonlarıyla canlı fraud trafiği başlatabilirsiniz.
 
-![AegisGraph Live SOC Dashboard](docs/assets/dashboard_showcase.png)
-*Canlı SOC Dashboard: Gerçek zamanlı SSE işlem/alarm akışı (sol), Cytoscape.js dolandırıcılık halkası ağ haritası (orta), Türkçe SHAP top-3 risk faktörleri ve Otonom Ajan MASAK/SAR soruşturma raporu (sağ).*
+![AegisGraph SOC Panosu](docs/assets/screens/01_dashboard_genel.png)
+*Canlı SOC panosu: SSE işlem/alarm akışı (sol), dolandırıcılık ağı haritası (orta), kural + SHAP gerekçeleri ve otonom soruşturma (sağ).*
 
-Klasik kural motorları ve tekil işlem modelleri, koordineli dolandırıcılığı (fraud halkaları, mule ağları, paylaşılan cihazlar) göremez. AegisGraph her işlemi iki açıdan değerlendirir:
+## İçindekiler
 
-1. **ML skoru:** İşlem ve hesap davranışı özellikleri üzerinde LightGBM
-2. **Graf skoru:** Hesap–cihaz–işlem ağında döngüler, ortak cihazlar, fan-in/fan-out ve bileşen yapısı
+[Neden kural tabanlı?](#neden-kural-tabanlı) · [Kural motoru](#kural-motoru) · [Sonuçlar](#sonuçlar) · [Ekran görüntüleri](#ekran-görüntüleri) · [Literatür](#literatürdeki-dayanaklar) · [Kurulum](#kurulum) · [API](#soc-dashboard-ve-gerçek-zamanlı-api) · [PDF çıktıları](#pdf-çıktıları) · [UML ve ER](#uml-ve-er-diyagramları) · [Windows kurulumu](#windows-kurulum-paketi-setupexe) · [C# arayüzü](#c-windows-forms--devexpress-arayüzü) · [Rapor](#ders-raporu)
 
-Yüksek riskli işlemler **Alert** üretir. Otonom bir soruşturma ajanı kanıt toplayıp analiste açıklanabilir bir rapor sunar.
+## Neden kural tabanlı?
+
+Bankacılıkta bir işlemin neden durdurulduğu **açıklanabilmek zorundadır**. Kurallar şeffaf, denetlenebilir ve analistin diliyle konuşur; ancak yeni örüntülere uyum sağlamaz ve koordineli ağ saldırılarını (katır hesaplar, halkalar) tek işlem düzeyinde göremez. AegisGraph bu dengeyi **ölçerek** kurar:
+
+1. **Kural motoru (çekirdek):** 12 kural, tetiklenen kuralın kimliği ve kanıt değeri her alarmda görünür.
+2. **ML skoru (isteğe bağlı):** LightGBM + SHAP, kuralların kaçırdığı örüntüler için.
+3. **Graf özellikleri:** ortak cihaz/IP, döngü, fan-in/fan-out.
+
+Birleştirme modu tek ayarla seçilir: `AEGIS_RULES__MODE=hybrid | rules_only | ml_only`.
 
 ```mermaid
 flowchart LR
-    A["Sanal Banka ve Canli Trafik Simulatoru<br/>src/generator • POST /simulator/run"] --> B["Point-in-Time Ozellik Motoru<br/>Tabular Velocity + NetworkX Graf"]
-    B --> C["Hibrit LightGBM ve SHAP<br/>Risk Skoru • Graf Payi • Top-3 Gerekce"]
-    C --> D["FastAPI + SQLite + SSE Akisi<br/>ScoringService • GET /stream/events"]
-    D -->|"risk >= 0.70"| E["Alert Kaydi ve Canli Yayin<br/>alerts tablosu • SSE alert"]
-    E -->|"risk >= 0.85"| F["Otonom SAR Sorusturma Ajani<br/>Salt-okunur Araclar • MASAK Ozeti"]
-    D --> G["SOC Dashboard<br/>Tailwind + Cytoscape.js + EventSource"]
-    E --> G
-    F --> G
-    G -->|"Human-in-the-Loop Onayi"| H["Analist Nihai Karari<br/>PATCH /alerts/{id}"]
+    A["İşlem<br/>POST /transactions/score"] --> B["Özellik Motoru<br/>point-in-time + graf"]
+    B --> C["Kural Motoru<br/>R01..R13 • noisy-OR"]
+    B --> D["LightGBM + SHAP<br/>risk • graf payı"]
+    C --> E{"Birleştirme<br/>hybrid / rules_only / ml_only"}
+    D --> E
+    E -->|"ALERT/BLOCK"| F["Alarm + SSE yayını"]
+    F --> G["Otonom Ajan<br/>MASAK/SAR özeti"]
+    F --> H["Analist (HITL)<br/>PATCH /alerts/{id}"]
+    G --> I["PDF rapor"]
 ```
+
+## Kural motoru
+
+Her kural `src/rules/engine.py` içinde, `settings.rules` eşiklerini okuyan saf bir koşuldur. Tetiklenen kuralların ağırlıkları **noisy-OR** ile birleşir: `skor = 1 − Π(1 − wᵢ)`.
+
+| Kural | Ad | Tipoloji | Şiddet | Ağırlık |
+| :--- | :--- | :--- | :---: | ---: |
+| R01 | Yüksek tutar + yeni cihaz | Hesap ele geçirme | HIGH | 0.45 |
+| R02 | İşlem hızı patlaması (10 dk) | Hız | MEDIUM | 0.40 |
+| R03 | Kart deneme (mikro tutar serisi) | Kart deneme | HIGH | 0.60 |
+| R04 | Tutar sapması | Hesap ele geçirme | MEDIUM | 0.25 |
+| R05 | Yabancı IP + yeni cihaz | Hesap ele geçirme | CRITICAL | 0.65 |
+| R06 | Emülatör cihaz | Hesap ele geçirme | MEDIUM | 0.40 |
+| R07 | Yeni ve düşük KYC'li alıcı | Katır hesap | MEDIUM | 0.30 |
+| R08 | Ortak cihaz ağı | Dolandırıcılık halkası | HIGH | 0.35 |
+| R10 | Katır hesap fan-in (üye işyeri hariç) | Katır hesap | HIGH | 0.60 |
+| R11 | Dairesel para akışı | Dolandırıcılık halkası | CRITICAL | 0.70 |
+| R12 | Gece yüksek tutar | Hesap ele geçirme | MEDIUM | 0.25 |
+| R13 | Katır hub çıkışı (cash-out) | Katır hesap | HIGH | 0.50 |
+
+**Karar:** skor ≥ 0.40 → `REVIEW`; ≥ 0.70 veya herhangi bir `CRITICAL` kural → `ALERT`; ≥ 0.90 → `BLOCK` önerisi. Karar nihai değildir: alarm daima analist onayına sunulur (Human-in-the-Loop).
+
+**Eşikler veriyle ayarlandı, kurallar veriyle budandı.** Eşikler yalnızca *doğrulama* bölmesinde seçildi, test bölmesi sadece raporlandı. Üye işyerlerini hariç tutmayan ilk fan-in kuralı doğrulamada %0.8 precision veriyordu; düzeltilince **%100**'e çıktı. Ortak IP bloğu kuralı (eski R09) ayırt edici olmadığı için **katalogdan çıkarıldı**.
+
+Yeni kural eklemek için `RULES` kataloğuna bir `Rule(...)` eklemek yeterlidir; motor koduna dokunulmaz.
+
+```bash
+python -m src.rules.benchmark      # artifacts/rules_report.{md,json}
+curl http://127.0.0.1:8000/rules   # kural kataloğu ve eşikler
+```
+
+## Sonuçlar
+
+Zaman bazlı **test bölmesi**: 13 600 işlem, 140 dolandırıcılık (%1.03). Alarm eşiği 0.70.
+
+| Yapı | Recall | Precision | Yanlış pozitif oranı |
+| :--- | :---: | :---: | :---: |
+| Yalnızca kurallar | %50.0 | %69.3 | %0.2 |
+| Yalnızca ML | %88.6 | %92.5 | %0.1 |
+| **Hibrit (kural ∪ ML)** | **%89.3** | %80.1 | %0.2 |
+
+| Senaryo | Kurallar | ML | Hibrit |
+| :--- | :---: | :---: | :---: |
+| Kart deneme (n=25) | %80.0 | %100 | %100 |
+| Dolandırıcılık halkası (n=32) | %78.1 | %93.8 | %96.9 |
+| Hesap ele geçirme (n=26) | %42.3 | %100 | %100 |
+| Katır hesap (n=57) | %24.6 | %75.4 | %75.4 |
+
+**Yorum:** Kurallar tek başına dolandırıcılığın yarısını yüksek kesinlik ve tam açıklanabilirlikle yakalar, ancak katır ağlarında zayıftır; çünkü bu örüntü tek işlemin özelliklerinden değil ağ yapısından anlaşılır. Hibrit yapı recall'u artırır, bedeli precision'daki düşüştür. *Veri sentetik olduğundan değerler gerçek bankacılık verisine göre iyimser bir üst sınırdır.*
+
+Ayrıntılı kural bazında tablo: [`artifacts/rules_report.md`](artifacts/rules_report.md). ML metrikleri: [`artifacts/report.md`](artifacts/report.md).
+
+## Ekran görüntüleri
+
+| | |
+| :---: | :---: |
+| ![Alarm detayı](docs/assets/screens/02_alarm_detay_kural_ve_shap.png) | ![Otonom soruşturma](docs/assets/screens/03_otonom_sorusturma.png) |
+| *Alarm detayı: SHAP (DAVRANIŞ/GRAF) ve **KURAL** rozetli gerekçeler* | *Otonom soruşturma ajanı ve analist kararı (HITL)* |
+| ![Swagger](docs/assets/screens/04_api_swagger.png) | ![PDF](docs/assets/ciktilar/ornek_alarm_raporu.png) |
+| *Otomatik OpenAPI dokümanı (`/docs`)* | *Alarm PDF raporu* |
+
+Görüntüler `python scripts/capture_screenshots.py` ile yeniden üretilebilir.
+
+## Literatürdeki dayanaklar
+
+Yaklaşımımızı destekleyen çalışmalar (cümleler kaynakların kendi özetleriyle sınırlıdır; tam künye ve tüm bağlantılar için [`docs/RAPOR.md`](docs/RAPOR.md) Bölüm 7):
+
+| Yaklaşım | Dayanak |
+| :--- | :--- |
+| Yorumlanabilir karar (kural kimliği + kanıt) | Rudin (2019), *Stop Explaining Black Box ML Models for High Stakes Decisions…*, Nature Machine Intelligence — [bağlantı](https://www.nature.com/articles/s42256-019-0048-x) |
+| Kural tabanlı izlemenin esnek olmaması | Deloitte, *Optimizing rule-based transaction monitoring systems* — [bağlantı](https://www2.deloitte.com/content/dam/Deloitte/de/Documents/finance/Deloitte-Optimizing-rule-based-transaction-monitoring-systems.pdf) |
+| Kuralların üzerine ML ekleyen hibrit yapı | *ML bolt-on over rule-based monitoring*, J. Money Laundering Control (2025) — [bağlantı](https://www.emerald.com/insight/content/doi/10.1108/jmlc-09-2024-0152/full/html) |
+| Hız/toplulaştırma özellikleri | Bahnsen vd. (2016), *Feature Engineering Strategies for Credit Card Fraud Detection* — [bağlantı](https://albahnsen.github.io/files/Feature%20Engineering%20Strategies%20for%20Credit%20Card%20Fraud%20Detection_published.pdf) |
+| Zaman bazlı değerlendirme, kavram kayması, gecikmeli etiket | Dal Pozzolo vd. (2018), IEEE TNNLS — [bağlantı](https://boracchi.faculty.polimi.it/docs/2017_FraudsTNNLS.pdf) |
+| Dengesiz veride eşik/kalibrasyon | Dal Pozzolo vd. (2015), IEEE SSCI — [bağlantı](https://ieeexplore.ieee.org/document/7376606) |
+| LightGBM | Ke vd. (2017), NeurIPS — [bağlantı](https://proceedings.neurips.cc/paper/2017/file/6449f44a102fde848669bdd9eb6b76fa-Paper.pdf) |
+| Tablo verisinde ağaç tabanlı modeller | Grinsztajn vd. (2022), NeurIPS — [bağlantı](https://arxiv.org/abs/2207.08815) |
+| SHAP açıklamaları | Lundberg & Lee (2017), NeurIPS — [bağlantı](https://arxiv.org/abs/1705.07874) |
+| Graf yöntemleri | Weber vd. (2019) — [bağlantı](https://arxiv.org/abs/1908.02591); Cheng vd. (2025) — [bağlantı](https://arxiv.org/abs/2411.05815) |
+| Denetimsiz + denetimli birleşim | Carcillo vd. (2021), Information Sciences — [bağlantı](https://dblp.dagstuhl.de/rec/journals/isci/CarcilloBCKOB21.html) |
+| Katır hesap tipolojileri | FATF (2018) — [bağlantı](https://www.fatf-gafi.org/content/dam/fatf-gafi/reports/Professional-Money-Laundering.pdf.coredownload.pdf); FCA — [bağlantı](https://www.fca.org.uk/publications/multi-firm-reviews/proceeds-fraud-detecting-preventing-money-mules) |
+| Sentetik AML verisi | Altman vd. (2023), NeurIPS D&B — [bağlantı](https://arxiv.org/abs/2306.16424) |
 
 ## Kurulum
 
@@ -98,7 +189,7 @@ TX-00067511  MONEY_MULE  risk=0.962  graf payı=%43
 ## Testler
 
 ```bash
-pytest          # 87 test: generator, özellik/model, API, ajan, dashboard
+pytest          # kural motoru, PDF, generator, özellik/model, API, ajan, dashboard testleri
 ruff check .
 ```
 
@@ -128,6 +219,8 @@ API uçları:
 - `POST /alerts/{alert_id}/investigate` — İlgili alarm için otonom soruşturmayı başlatır ve SAR raporunu kaydeder
 - `GET /alerts/{alert_id}/investigation` — Kayıtlı otonom soruşturma (SAR) raporunu döndürür
 - `GET /graph/{account_id}` — Şüpheli hesabın para akışı ve cihaz/IP komşuluk alt grafını JSON olarak döner
+- `GET /rules` — Kural kataloğu ve geçerli eşikler; `POST /transactions/score` yanıtı `rule_score`, `rule_decision`, `rule_hits` alanlarını içerir
+- `GET /alerts/{alert_id}/report.pdf`, `GET /reports/summary.pdf` — PDF çıktıları
 
 ## Docker ve Hugging Face Spaces
 
@@ -203,10 +296,15 @@ aegisgraph/
 │   ├── database/              # ORM + Pydantic şemalar, engine, toplu yükleme
 │   ├── generator/             # Sentetik veri motoru
 │   ├── features/              # Tabular + graf özellikleri, FeatureExtractor
+│   ├── rules/                 # Kural motoru (engine.py) ve benchmark
+│   ├── reports/               # PDF raporları (ReportLab + DejaVu fontları)
 │   ├── models/                # Train, explainer (SHAP), scorer (alert)
 │   ├── api/                   # Gerçek zamanlı skorlama API, SSE akışı ve simülatör tetikleyicisi
 │   ├── agent/                 # Otonom soruşturma ajanı ve SAR raporlayıcı
 │   └── dashboard/             # Sıfır Node.js SOC Dashboard arayüzü (index.html, styles.css, app.js)
+├── docs/                      # Rapor, UML (.puml), ekran görüntüleri, DevExpress rehberi
+├── packaging/                 # Windows başlatıcısı ve kurulum paketi betikleri
+├── scripts/                   # Ekran görüntüsü ve rapor üretici betikler
 ├── app.py                     # Hugging Face Spaces giriş noktası (Gradio + FastAPI)
 ├── Dockerfile                 # Konteyner imajı (build'de veri + eğitim)
 ├── artifacts/                 # report.md, metrics.json (model ikilileri git dışı)
@@ -216,11 +314,45 @@ aegisgraph/
 ## Bilinen sınırlamalar ve yol haritası
 
 - **Sentetik veri:** Metrikler (PR-AUC ≈ 0.999) sentetik senaryolar üzerindedir; gerçek veride performans daha düşük olacaktır. Sıradaki adım: IEEE-CIS / PaySim gibi açık veri setlerinde doğrulama.
-- **Money Mule @ alert eşiği:** Operating point'te recall 1.00 iken `0.70` alert eşiğinde ~0.75; mule hub'ları için eşik kalibrasyonu veya ayrı bir hesap-seviyesi model planlanıyor.
+- **Money Mule:** Kurallar katır ağlarında zayıftır (recall %24.6); `0.70` alarm eşiğinde ML ile ~%75. Hesap-seviyesi graf modeli planlanıyor.
 - **Tek süreç / SQLite:** `ScoringService` durumu bellekte tutar; yatay ölçekleme için PostgreSQL + paylaşımlı özellik deposu (Redis) gerekir.
 - **Kimlik doğrulama:** Yazma uçları için opsiyonel API anahtarı var; üretim için analist bazlı OAuth2/JWT ve rol bazlı yetki (RBAC) eklenmelidir.
 - **Model sürümleme / drift izleme:** MLflow ile model kaydı ve özellik dağılımı drift alarmı henüz yok.
 
+## PDF çıktıları
+
+| Uç | Çıktı |
+| :--- | :--- |
+| `GET /alerts/{id}/report.pdf` | Tek alarm: işlem özeti, tetiklenen kurallar, SHAP gerekçeleri, soruşturma özeti |
+| `GET /reports/summary.pdf` | Yönetici özeti: durum ve kural dağılımı, son alarmlar |
+
+Türkçe karakterler paketlenmiş DejaVu Sans ile doğru basılır. Örnekler: [`docs/assets/ciktilar/`](docs/assets/ciktilar/).
+
+## UML ve ER diyagramları
+
+PlantUML kaynakları [`docs/diagrams/`](docs/diagrams/) altındadır: [use-case](docs/diagrams/01_use_case.puml), [class](docs/diagrams/02_class.puml), [activity](docs/diagrams/03_activity.puml), [sequence](docs/diagrams/04_sequence.puml), [communication](docs/diagrams/05_communication.puml), [ER](docs/diagrams/06_er.puml), [GANTT](docs/diagrams/07_gantt.puml).
+
+```bash
+java -jar plantuml.jar -tpng docs/diagrams/*.puml
+```
+
+## Windows kurulum paketi (Setup.exe)
+
+`packaging/` klasörü PyInstaller başlatıcısını ve kurulum betiklerini içerir. Kurulum, uygulamayı `%LOCALAPPDATA%\Programs\AegisGraph` altına açar, Başlat menüsü kısayolu ekler ve SOC panosunu açar. Ayrıntı ve adımlar: [`docs/RAPOR.md`](docs/RAPOR.md) Bölüm 5.
+
+## C# Windows Forms + DevExpress arayüzü
+
+Masaüstü istemci **C# Windows Forms + DevExpress** ile geliştirilmektedir; sunucuyu REST/SSE ile tüketir. API sözleşmesi, form listesi, kontrol eşleştirmesi ve örnek C# iskeleti: [`docs/DEVEXPRESS_ARAYUZ.md`](docs/DEVEXPRESS_ARAYUZ.md).
+
+## Ders raporu
+
+Ders şablonuna (Giriş → Proje Planı → Gerçekleştirme → Eksiklikler → Teslim → Sonuç → Kaynaklar) uygun rapor: [`docs/RAPOR.md`](docs/RAPOR.md) · PDF: [`docs/AegisGraph_Rapor.pdf`](docs/AegisGraph_Rapor.pdf) (`python scripts/build_report.py`).
+
 ## Lisans ve uyarı
 
 [MIT](LICENSE) lisansı ile dağıtılır. Tüm veriler sentetiktir; gerçek kişi veya hesap bilgisi içermez. Proje eğitim ve portföy amaçlıdır.
+
+---
+
+**Öğrenci:** Abdulkadir Demir · **Öğrenci No:** 240541007  
+**Ders:** YMH219 - Nesne Tabanlı Programlama (Dönem Sonu Projesi)
