@@ -85,6 +85,7 @@ public sealed class FrmDashboard : FrmBase
         {
             using var doc = JsonDocument.Parse(json);
             var r = doc.RootElement;
+            if (r.TryGetProperty("data", out var inner) && inner.ValueKind == JsonValueKind.Object) r = inner;
             var hits = r.TryGetProperty("rule_hits", out var h) && h.ValueKind == JsonValueKind.Array
                 ? string.Join(", ", h.EnumerateArray().Select(x => x.GetProperty("rule_id").GetString()))
                 : "";
