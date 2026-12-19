@@ -2,7 +2,6 @@ using AegisGraph.Client.Services;
 using DevExpress.XtraEditors;
 using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Views.Grid;
-using DevExpress.XtraVerticalGrid;
 
 namespace AegisGraph.Client.Forms;
 
@@ -11,7 +10,8 @@ public sealed class FrmKurallar : FrmBase
 {
     private readonly GridControl _grid = new() { Dock = DockStyle.Fill };
     private readonly GridView _view = new();
-    private readonly PropertyGridControl _props = new() { Dock = DockStyle.Right, Width = 360 };
+    private readonly GridControl _thr = new() { Dock = DockStyle.Right, Width = 340 };
+    private readonly GridView _thrView = new();
     private readonly LabelControl _info = new() { Dock = DockStyle.Top, Height = 30, Padding = new Padding(8, 8, 0, 0) };
 
     public FrmKurallar() : base("Kural Kataloğu")
@@ -21,9 +21,13 @@ public sealed class FrmKurallar : FrmBase
         _view.GridControl = _grid;
         _view.OptionsBehavior.Editable = false;
         _view.OptionsView.ShowGroupPanel = false;
-        _props.OptionsBehavior.Editable = false;
+        _thr.MainView = _thrView;
+        _thr.ViewCollection.Add(_thrView);
+        _thrView.GridControl = _thr;
+        _thrView.OptionsBehavior.Editable = false;
+        _thrView.OptionsView.ShowGroupPanel = false;
         Controls.Add(_grid);
-        Controls.Add(_props);
+        Controls.Add(_thr);
         Controls.Add(_info);
         Shown += async (_, _) => await RunAsync(LoadAsync);
     }
@@ -38,7 +42,10 @@ public sealed class FrmKurallar : FrmBase
         _view.Columns["Agirlik"].Caption = "Ağırlık";
         _view.Columns["Aciklama"].Caption = "Açıklama";
         _view.BestFitColumns();
-        _props.SelectedObject = cat.thresholds.ToDictionary(k => k.Key, k => k.Value.ToString())
-            .Aggregate(new System.Dynamic.ExpandoObject() as IDictionary<string, object?>, (d, kv) => { d[kv.Key] = kv.Value; return d; });
+        _thr.DataSource = cat.thresholds.Select(k => new { Esik = k.Key, Deger = k.Value.ToString() }).ToList();
+        _thrView.PopulateColumns();
+        _thrView.Columns["Esik"].Caption = "Eşik / parametre";
+        _thrView.Columns["Deger"].Caption = "Değer";
+        _thrView.BestFitColumns();
     }
 }
