@@ -1,0 +1,40 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam dpi 110
+skinparam roundCorner 8
+skinparam ArrowColor #7a1530
+skinparam BackgroundColor white
+start
+:İşlem isteği alınır\n(POST /transactions/score);
+:Girdi doğrulanır\n(tutar > 0, kanal/cihaz tutarlılığı);
+if (Geçerli mi?) then (hayır)
+  :400 / 422 hata yanıtı;
+  stop
+endif
+:FeatureExtractor: point-in-time\nözellikler hesaplanır;
+fork
+  :LightGBM risk skoru + SHAP top-3;
+fork again
+  :Kural motoru: R01..R13 değerlendirilir;
+  :Noisy-OR kural skoru;
+end fork
+:Birleştirme politikası\n(hybrid / rules_only / ml_only);
+if (Karar ≥ ALERT?) then (evet)
+  :Alert kaydı oluşturulur;
+  :SSE: transaction + alert yayını;
+  if (risk ≥ otomatik soruşturma eşiği?) then (evet)
+    :Otonom ajan kanıt toplar,\nMASAK/SAR raporu üretir;
+  endif
+  :Analist inceler\n(Human-in-the-Loop);
+  if (Analist kararı) then (Dolandırıcılık)
+    :CONFIRMED_FRAUD;
+  else (Yanlış pozitif)
+    :FALSE_POSITIVE;
+  endif
+else (hayır)
+  :SSE: transaction yayını\n(ALLOW / REVIEW);
+endif
+:Yanıt döner (skor, karar, kural isabetleri);
+stop
+@enduml

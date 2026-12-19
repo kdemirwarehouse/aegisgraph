@@ -1,0 +1,25 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam dpi 110
+skinparam roundCorner 8
+skinparam ArrowColor #7a1530
+skinparam BackgroundColor white
+left to right direction
+object "Kanal :Client" as C
+object "routes :FastAPI" as R
+object "svc :ScoringService" as S
+object "fx :FeatureExtractor" as F
+object "ml :RiskScorer" as M
+object "re :RuleEngine" as RE
+object "bus :EventBroadcaster" as B
+object "db :SQLite" as DB
+C --> R : "1: POST /transactions/score"
+R --> S : "2: score_transaction()"
+S --> F : "3: transform_one()"
+S --> M : "4: score_features()"
+S --> RE : "5: evaluate()"
+S --> DB : "6: persist(alert)"
+S --> B : "7: publish(alert, transaction)"
+B --> C : "8: SSE olayları (dashboard)"
+@enduml

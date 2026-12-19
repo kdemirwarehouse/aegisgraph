@@ -1,0 +1,42 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam dpi 110
+skinparam roundCorner 8
+skinparam ArrowColor #7a1530
+skinparam BackgroundColor white
+autonumber
+actor "Bankacılık Kanalı" as C
+participant "FastAPI\nroutes" as R
+participant "ScoringService" as S
+participant "FeatureExtractor" as F
+participant "RiskScorer\n(LightGBM+SHAP)" as M
+participant "RuleEngine" as RE
+database "SQLite" as DB
+participant "EventBroadcaster" as B
+participant "FraudInvestigatorAgent" as A
+C -> R : POST /transactions/score
+R -> S : score_transaction(tx)
+S -> F : transform_one(tx)
+F --> S : özellikler
+S -> M : score_features(özellikler)
+M --> S : ml_risk + SHAP gerekçeleri
+S -> RE : evaluate(özellikler)
+RE --> S : RuleResult(hits, score, decision)
+S -> S : _combine(ml, kural)
+alt karar ≥ ALERT
+  S -> DB : INSERT transaction + alert
+  S -> B : publish("alert")
+  opt risk ≥ otomatik soruşturma eşiği
+    S -> A : investigate(alert_id)
+    A -> DB : kanıt sorguları (salt-okunur)
+    A --> S : InvestigationReport
+    S -> B : publish("investigation")
+  end
+else ALLOW / REVIEW
+  S -> DB : INSERT transaction
+end
+S -> B : publish("transaction")
+S --> R : sonuç
+R --> C : 200 JSON (risk_score, decision, rule_hits)
+@enduml

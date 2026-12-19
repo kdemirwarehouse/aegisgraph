@@ -1,0 +1,83 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam dpi 110
+skinparam roundCorner 8
+skinparam ArrowColor #7a1530
+skinparam BackgroundColor white
+hide circle
+skinparam linetype ortho
+entity "accounts" as accounts {
+  * account_id : varchar(16) <<PK>>
+  --
+  iban : varchar
+  holder_name : varchar
+  account_type : varchar
+  kyc_level : int
+  city : varchar
+  merchant_category : varchar
+  opened_at : datetime
+}
+entity "devices" as devices {
+  * device_id : varchar(16) <<PK>>
+  --
+  fingerprint : varchar
+  device_type : varchar
+  is_emulator : bool
+  first_seen : datetime
+}
+entity "account_devices" as account_devices {
+  * account_id : varchar <<PK,FK>>
+  * device_id : varchar <<PK,FK>>
+  --
+  first_seen : datetime
+  last_seen : datetime
+}
+entity "transactions" as transactions {
+  * transaction_id : varchar(20) <<PK>>
+  --
+  timestamp : datetime
+  sender_account_id : varchar <<FK>>
+  receiver_account_id : varchar <<FK>>
+  device_id : varchar <<FK, null>>
+  amount_minor : bigint
+  currency : varchar
+  channel : varchar
+  transaction_type : varchar
+  ip_address : varchar
+  geo_city : varchar
+  geo_country : varchar
+}
+entity "alerts" as alerts {
+  * alert_id : int <<PK>>
+  --
+  transaction_id : varchar <<FK>>
+  risk_score : float
+  ml_score : float
+  graph_score : float
+  status : varchar
+  reasons : json
+  assigned_to : varchar
+  resolution_note : text
+  created_at : datetime
+}
+entity "investigations" as investigations {
+  * investigation_id : int <<PK>>
+  --
+  alert_id : int <<FK, unique>>
+  tx_id : varchar <<FK>>
+  suspected_typology : varchar
+  confidence_score : float
+  executive_summary_tr : text
+  evidence_chain : json
+  recommended_action : varchar
+  requires_human_approval : bool
+}
+accounts ||--o{ account_devices
+devices ||--o{ account_devices
+accounts ||--o{ transactions : gönderen
+accounts ||--o{ transactions : alıcı
+devices |o--o{ transactions
+transactions ||--o{ alerts
+alerts ||--o| investigations
+@enduml

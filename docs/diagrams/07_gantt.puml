@@ -1,0 +1,16 @@
+@startgantt
+Project starts 2026-11-16
+printscale weekly
+[İskelet, veritabanı, sentetik veri] starts 2026-11-16 and lasts 1 days
+[Özellik hattı + LightGBM/SHAP modeli] starts 2026-11-16 and lasts 1 days
+[Gerçek zamanlı API + SSE] starts 2026-11-17 and lasts 1 days
+[Otonom soruşturma ajanı] starts 2026-11-18 and lasts 1 days
+[SOC Dashboard (web)] starts 2026-11-18 and lasts 1 days
+[Docker + Hugging Face dağıtımı] starts 2026-11-19 and lasts 2 days
+[CI, API anahtarı, lisans] starts 2026-11-24 and lasts 1 days
+[Kural motoru + benchmark] starts 2026-12-19 and lasts 1 days
+[PDF raporları] starts 2026-12-19 and lasts 1 days
+[Rapor, diyagramlar, README] starts 2026-12-19 and lasts 3 days
+[C# Windows Forms (DevExpress) arayüzü - planlanan] starts 2026-12-20 and lasts 8 days
+[Setup (.exe) paketi - planlanan] starts 2026-12-24 and lasts 4 days
+@endgantt

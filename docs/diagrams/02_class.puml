@@ -1,0 +1,98 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam dpi 110
+skinparam roundCorner 8
+skinparam ArrowColor #7a1530
+skinparam BackgroundColor white
+skinparam classAttributeIconSize 0
+package "Kural Motoru (src/rules)" {
+  class Rule <<dataclass>> {
+    +rule_id: str
+    +name: str
+    +typology: str
+    +severity: Severity
+    +weight: float
+    +condition(features, cfg): bool
+  }
+  class RuleHit <<dataclass>> {
+    +rule_id: str
+    +evidence: str
+    +to_reason(): dict
+  }
+  class RuleResult <<dataclass>> {
+    +hits: tuple<RuleHit>
+    +score: float
+    +decision: RuleDecision
+  }
+  class RuleEngine {
+    +evaluate(features): RuleResult
+    +decide(score, hits): RuleDecision
+  }
+  enum Severity {
+    MEDIUM
+    HIGH
+    CRITICAL
+  }
+  enum RuleDecision {
+    ALLOW
+    REVIEW
+    ALERT
+    BLOCK
+  }
+}
+package "Skorlama (src/api, src/models, src/features)" {
+  class FeatureExtractor {
+    +transform_one(tx): dict
+    +fit_transform(df): DataFrame
+  }
+  class RiskScorer {
+    +score_transaction(extractor, tx): ScoreResult
+  }
+  class ScoringService {
+    +score_transaction(tx): dict
+    +investigate_alert(id): dict
+    -_combine(score, rules, reasons)
+  }
+  class EventBroadcaster {
+    +publish(type, data)
+    +subscribe(): Queue
+  }
+}
+package "Ajan (src/agent)" {
+  class InvestigationToolkit
+  class FraudInvestigatorAgent {
+    +investigate(alert_id): InvestigationReport
+  }
+}
+package "Veri Modeli (src/database)" {
+  class Account
+  class Device
+  class Transaction
+  class Alert
+  class Investigation
+}
+class RuleSettings <<pydantic>> {
+  +mode: hybrid | rules_only | ml_only
+  +review_score / alert_score / block_score
+}
+RuleEngine "1" o-- "*" Rule
+RuleEngine ..> RuleResult : üretir
+RuleResult "1" *-- "*" RuleHit
+Rule --> Severity
+RuleResult --> RuleDecision
+RuleEngine ..> RuleSettings : eşikler
+ScoringService *-- RuleEngine
+ScoringService o-- RiskScorer
+ScoringService o-- FeatureExtractor
+ScoringService *-- EventBroadcaster
+ScoringService *-- FraudInvestigatorAgent
+FraudInvestigatorAgent --> InvestigationToolkit
+RiskScorer ..> FeatureExtractor
+Transaction "1" -- "0..*" Alert
+Alert "1" -- "0..1" Investigation
+Account "1" -- "*" Transaction : gönderen
+Account "*" -- "*" Device
+Transaction "*" -- "0..1" Device
+ScoringService ..> Alert : yazar
+@enduml

@@ -1,0 +1,40 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam dpi 110
+skinparam roundCorner 8
+skinparam ArrowColor #7a1530
+skinparam BackgroundColor white
+left to right direction
+skinparam actorStyle awesome
+actor "Fraud Analisti" as AN
+actor "Sistem Yöneticisi" as ADM
+actor "Bankacılık Kanalı\n(İşlem Kaynağı)" as CH
+actor "Trafik Simülatörü" as SIM
+rectangle "AegisGraph - Kural Tabanlı Fraud Tespit Sistemi" {
+  usecase "İşlemi skorla\n(kural + ML + graf)" as UC1
+  usecase "Kuralları değerlendir\n(R01..R13)" as UC2
+  usecase "Alarm üret ve kaydet" as UC3
+  usecase "Canlı akışı izle (SSE)" as UC4
+  usecase "Alarmı incele / durum güncelle\n(Human-in-the-Loop)" as UC5
+  usecase "Otonom soruşturma\nraporu (MASAK/SAR)" as UC6
+  usecase "Hesap ağ grafiğini görüntüle" as UC7
+  usecase "PDF rapor al" as UC8
+  usecase "Kural eşiklerini yapılandır" as UC9
+  usecase "Kural kataloğunu listele" as UC10
+  usecase "Demo trafiği başlat" as UC11
+}
+CH --> UC1
+UC1 ..> UC2 : <<include>>
+UC3 ..> UC1 : <<extend>>
+AN --> UC4
+AN --> UC5
+AN --> UC7
+AN --> UC8
+AN --> UC10
+UC5 ..> UC6 : <<include>>
+ADM --> UC9
+ADM --> UC10
+SIM --> UC11
+UC11 ..> UC1 : <<include>>
+@enduml
