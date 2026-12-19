@@ -1,6 +1,6 @@
 # CLAUDE.md — AegisGraph
 
-Hibrit (ML + Graf) gerçek zamanlı dolandırıcılık tespit sistemi. Her oturum bu dosyayı
+Kural tabanlı çekirdekli, hibrit (kural + ML + graf) gerçek zamanlı dolandırıcılık tespit sistemi (YMH219 dönem sonu projesi). Her oturum bu dosyayı
 okuyarak başlar. Mimari kararlar burada; ayrıntılı domain kuralları `.antigravity/rules.md`.
 
 ## Modül yapısı
@@ -10,6 +10,8 @@ okuyarak başlar. Mimari kararlar burada; ayrıntılı domain kuralları `.antig
 | `src/database/` | Veri modeli, şema tanımları, SQLite motoru |
 | `src/generator/` | Sentetik bankacılık ve fraud senaryosu motoru |
 | `src/features/` | NetworkX graf ve davranışsal özellik çıkarımı (`FeatureExtractor`) |
+| `src/rules/` | Kural motoru (`RuleEngine`, `RULES` kataloğu) ve kural benchmark'ı |
+| `src/reports/` | ReportLab PDF çıktıları (alarm raporu, özet rapor), paketlenmiş DejaVu fontları |
 | `src/models/` | LightGBM eğitimi, temporal değerlendirme, SHAP açıklayıcı, Alert yazımı |
 | `src/api/` | FastAPI gerçek zamanlı skorlama ve SSE ile canlı işlem/alert akışı |
 | `src/agent/` | Otonom soruşturma ajanı (Alert → kanıt toplama → rapor) |
@@ -41,6 +43,17 @@ okuyarak başlar. Mimari kararlar burada; ayrıntılı domain kuralları `.antig
   yapılır; graf özellikleri yalnızca işlem anından *önceki* veriden hesaplanır (point-in-time).
 - **Determinizm:** tüm rastgelelik `np.random.default_rng(seed)` üzerinden; global `random`/`np.random.*` yok.
 - Enum'lar `StrEnum`, isim == değer, DB'de string (`native_enum=False`).
+
+## Kural motoru mimarisi
+- `src/rules/engine.py`: her `Rule` (id, ad, tipoloji, şiddet, ağırlık, `condition`, `evidence`) `FeatureExtractor`
+  çıktısını (point-in-time özellik sözlüğü) okuyan saf bir koşuldur. Eşikler yalnızca `settings.rules` (`RuleSettings`)
+  altındadır; kural koduna sabit eşik yazılmaz. Yeni kural = `RULES` kataloğuna `Rule(...)` + test.
+- Birleştirme: tetiklenen ağırlıklar noisy-OR (`1 - Π(1-wᵢ)`); karar: `review/alert/block_score`, `CRITICAL` kural tek başına ALERT.
+- `ScoringService._combine`: `settings.rules.mode` = `hybrid` (varsayılan, ML∪kural) / `rules_only` / `ml_only`.
+  `reasons` = SHAP top-3 + `family="rule"` kural gerekçeleri (`RuleHit.to_reason`); yanıta `rule_score/rule_decision/rule_hits` eklenir.
+- Eşikler **validasyon** bölmesinde ayarlanır, test yalnızca raporlanır: `python -m src.rules.benchmark` → `artifacts/rules_report.{md,json}`.
+  Kural metriği değişirse README/RAPOR.md sonuç tablolarını yeniden üret. R09 doğrulamada ayırt edici olmadığı için çıkarıldı (ID yeniden kullanılmaz).
+- Uçlar: `GET /rules`, `GET /alerts/{id}/report.pdf`, `GET /reports/summary.pdf`.
 
 ## Özellik ve model mimarisi
 - `FeatureExtractor` (src/features/pipeline.py) **durumlu ve kronolojiktir**: her işlem için önce
@@ -110,6 +123,7 @@ normal alışveriş de yapar.
 - Python ≥ 3.10 uyumlu (HF Spaces runtime 3.10), tam tip ipucu, `from __future__ import annotations`.
   `UTC` ve `StrEnum` yalnızca `src.compat` üzerinden içe aktarılır (`datetime.UTC` / `enum.StrEnum` doğrudan kullanılmaz).
   CI (`.github/workflows/ci.yml`) ruff + pytest'i 3.10 ve 3.11'de çalıştırır; `gradio` sürümü README `sdk_version` ile aynı tutulur.
+- Pytest geçici dizini erişim hatası verirse: `pytest --basetemp=<yazılabilir klasör> -p no:cacheprovider`.
 - Her yeni modül için `tests/` altında pytest; yeni fraud senaryosu = topolojisini doğrulayan test.
 - Docstring ve log mesajları Türkçe, tanımlayıcılar İngilizce.
 - `print` yalnızca CLI özetinde; diğer her yerde `logging`.
