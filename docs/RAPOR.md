@@ -29,7 +29,7 @@ TEKNOLOJİ FAKÜLTESİ<br>Yazılım Mühendisliği Bölümü
 
 **AegisGraph**, bankacılık işlemlerini gerçek zamanlı izleyerek dolandırıcılık girişimlerini tespit eden bir karar destek sistemidir. Sistemin çekirdeği **açıklanabilir bir kural motorudur**: her işlem, uzman bilgisine dayanan 12 kuraldan geçirilir; tetiklenen kurallar ve kanıtları analistin önüne konur. Kural katmanı, isteğe bağlı olarak bir makine öğrenmesi (LightGBM) ve graf analizi katmanıyla birleştirilebilir (**hibrit mod**); böylece kuralların yakalayamadığı koordineli saldırılar (katır ağları, dolandırıcılık halkaları) da görülür.
 
-Sistem; FastAPI tabanlı bir servis, SQLite veritabanı, canlı olay akışı (SSE), otonom bir soruşturma ajanı, PDF raporlama ve web tabanlı SOC panosundan oluşur. Windows masaüstü istemcisi **C# Windows Forms + DevExpress** ile geliştirilmektedir.
+Sistem; FastAPI tabanlı bir servis, SQLite veritabanı, canlı olay akışı (SSE), otonom bir soruşturma ajanı, PDF raporlama ve web tabanlı SOC panosundan oluşur. Windows masaüstü istemcisi **C# Windows Forms + DevExpress** ile geliştirilmiştir.
 
 ### 1.2. Projenin Amacı
 
@@ -216,18 +216,55 @@ Canlı olay akışı, ağ haritası ve SHAP/kural gerekçeleri tek ekranda gör�
 
 #### 3.1.3. C# Windows Forms + DevExpress Formları
 
-> **[EKLENECEK – öğrenci tarafından elle geliştirilecek]** Aşağıdaki her form için ekran görüntüsü ve kısa açıklama bu bölüme yerleştirilecektir. Form listesi, kontrol eşleştirmesi ve API sözleşmesi `docs/DEVEXPRESS_ARAYUZ.md` dosyasındadır.
+İstemci `client/AegisGraph.Client` altındadır (.NET 9, DevExpress WinForms 26.1). Arayüzde yalnızca DevExpress bileşenleri kullanılmıştır.
 
-| Form | Amaç | Ekran görüntüsü |
-|---|---|---|
-| `FrmAna` | Ana pencere / gezinti | [EKLENECEK] |
-| `FrmDashboard` | KPI + canlı akış | [EKLENECEK] |
-| `FrmAlarmlar` | Alarm listesi/filtre | [EKLENECEK] |
-| `FrmAlarmDetay` | Kural isabetleri, SHAP, karar | [EKLENECEK] |
-| `FrmKurallar` | Kural kataloğu | [EKLENECEK] |
-| `FrmGraf` | Hesap ağ haritası | [EKLENECEK] |
-| `FrmSimulator` | Demo trafiği | [EKLENECEK] |
-| `FrmRaporlar` | PDF görüntüleme | [EKLENECEK] |
+**`FrmAna`** — Ana pencere: Ribbon gezinti, sekmeli (MDI) çalışma alanı ve durum çubuğunda sunucu bağlantısı.
+
+![FrmAna](assets/winforms/FrmDashboard.png)
+
+*Şekil 3.5 – FrmAna ekranı.*
+
+**`FrmDashboard`** — `TileControl` KPI'ları ve SSE ile akan canlı işlemler; kural isabetleri (R01, R06…) satırda görünür, ALERT/BLOCK satırları kırmızı vurgulanır.
+
+![FrmDashboard](assets/winforms/FrmDashboard.png)
+
+*Şekil 3.6 – FrmDashboard ekranı.*
+
+**`FrmAlarmlar`** — `GridControl` ile alarm listesi; durum ve minimum skor filtresi, sütun filtresi ve gruplama.
+
+![FrmAlarmlar](assets/winforms/FrmAlarmlar.png)
+
+*Şekil 3.7 – FrmAlarmlar ekranı.*
+
+**`FrmAlarmDetay`** — Kural isabetleri (sarı) ve SHAP etkenleri (ilerleme çubuğu), otonom soruşturma özeti ve analist kararı düğmeleri (Human-in-the-Loop).
+
+![FrmAlarmDetay](assets/winforms/FrmAlarmDetay.png)
+
+*Şekil 3.8 – FrmAlarmDetay ekranı.*
+
+**`FrmKurallar`** — Kural kataloğu ve geçerli eşik değerleri.
+
+![FrmKurallar](assets/winforms/FrmKurallar.png)
+
+*Şekil 3.9 – FrmKurallar ekranı.*
+
+**`FrmGraf`** — `DiagramControl` ile hesap ağ haritası: merkez hesap, ortak cihaz ve IP blokları, para akışı kenarları.
+
+![FrmGraf](assets/winforms/FrmGraf.png)
+
+*Şekil 3.10 – FrmGraf ekranı.*
+
+**`FrmSimulator`** — Senaryo seçip demo trafiği başlatma.
+
+![FrmSimulator](assets/winforms/FrmSimulator.png)
+
+*Şekil 3.11 – FrmSimulator ekranı.*
+
+**`FrmRaporlar`** — `PdfViewer` ile alarm raporunun görüntülenmesi; özet rapor ve kaydetme.
+
+![FrmRaporlar](assets/winforms/FrmRaporlar.png)
+
+*Şekil 3.12 – FrmRaporlar ekranı.*
 
 ### 3.2. Veritabanı Tasarımı (ER Diyagramı)
 
@@ -296,9 +333,9 @@ Kural bazında test sonuçları (tam tablo: `artifacts/rules_report.md`):
 
 | Modül | Durum | Not |
 |---|---|---|
-| C# Windows Forms + DevExpress istemci | Elle geliştirilecek | Rehber: `docs/DEVEXPRESS_ARAYUZ.md` |
-| Rapor 3.1.3'teki form ekran görüntüleri | Bekliyor | İstemci tamamlanınca eklenecek |
-| Setup (.exe) içinde istemcinin paketlenmesi | Bekliyor | Şu an yalnızca sunucu paketli |
+| C# Windows Forms + DevExpress istemci | Tamamlandı | 8 form, `client/AegisGraph.Client` |
+| Rapor 3.1.3'teki form ekran görüntüleri | Tamamlandı | `docs/assets/winforms/` |
+| Setup (.exe) içinde istemcinin paketlenmesi | Bekliyor | Setup yalnızca sunucuyu içerir; istemci `dotnet run` ile çalışır |
 | Katır hesap kuralı iyileştirmesi | Kısmi | Kural recall'u %24,6; ağ özelliği gerektirir |
 
 ### 4.2. Projeye Eklenmesi İçeriği Zenginleştirecek Modüller
@@ -358,7 +395,7 @@ pytest                            # 102 test
 **Eksileri**
 - Veri sentetiktir; kural eşikleri gerçek müşteri davranışına yeniden ayarlanmalıdır.
 - Kural tabanlı katman katır ağlarında zayıftır (%24,6); hibrit/graf katmanına ihtiyaç duyar.
-- Masaüstü istemci henüz tamamlanmamıştır.
+- Masaüstü istemci Setup paketine dahil değildir; ayrı derlenir.
 
 **Tercih edilme sebebi.** Düzenlemeye tabi finans alanında kararın gerekçesinin sunulabilmesi zorunludur; yüksek riskli kararlarda kendiliğinden yorumlanabilir modellerin tercih edilmesi önerilir [10]. Kural motoru bu gereksinimi doğrudan karşılar; ML ve graf katmanı ise kuralların kaçırdığı örüntüleri yakalayan tamamlayıcı bir güvenlik ağıdır.
 
