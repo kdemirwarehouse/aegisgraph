@@ -40,6 +40,8 @@ public sealed class FrmAna : RibbonForm
     private void RegisterScreens()
     {
         Add("Dashboard", () => new FrmDashboard());
+        Add("Ağ Haritası", () => new FrmGraf());
+        Add("Simülatör", () => new FrmSimulator());
         Add("Alarmlar", () => new FrmAlarmlar());
         Add("Kurallar", () => new FrmKurallar());
         Add("PDF Raporlar", () => new FrmRaporlar());
