@@ -35,3 +35,8 @@ artifacts/*
 # IDE
 .vscode/
 .idea/
+
+# Kurulum paketi çıktıları
+build/
+dist/
+*.exe

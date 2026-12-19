@@ -21,7 +21,8 @@ OUT = DOCS / "AegisGraph_Rapor.pdf"
 
 CSS = """
 @page { size: A4; margin: 22mm 18mm 20mm 18mm; }
-body { font-family: 'Times New Roman', 'DejaVu Serif', serif; font-size: 11.5pt; line-height: 1.45; color: #111; }
+body { font-family: 'Times New Roman', 'DejaVu Serif', serif; font-size: 11.5pt;
+       line-height: 1.45; color: #111; }
 h1 { font-size: 26pt; color: #7a1530; margin: 6pt 0; }
 h2 { font-size: 16pt; border-bottom: 2px solid #7a1530; padding-bottom: 3pt; margin-top: 18pt; page-break-after: avoid; }
 h3 { font-size: 13pt; color: #7a1530; page-break-after: avoid; }
@@ -50,7 +51,10 @@ def main() -> int:
         print(f"UYARI: görsel bulunamadı → docs/{m}", file=sys.stderr)
 
     body = markdown.markdown(text, extensions=["tables", "fenced_code", "md_in_html", "sane_lists"])
-    html = f"<!doctype html><html lang='tr'><head><meta charset='utf-8'><style>{CSS}</style></head><body>{body}</body></html>"
+    html = (
+        f"<!doctype html><html lang='tr'><head><meta charset='utf-8'><style>{CSS}</style></head>"
+        f"<body>{body}</body></html>"
+    )
     tmp = DOCS / "_rapor_build.html"
     tmp.write_text(html, encoding="utf-8")
     try:
