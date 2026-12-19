@@ -298,6 +298,7 @@ aegisgraph/
 │   ├── api/                   # Gerçek zamanlı skorlama API, SSE akışı ve simülatör tetikleyicisi
 │   ├── agent/                 # Otonom soruşturma ajanı ve SAR raporlayıcı
 │   └── dashboard/             # Sıfır Node.js SOC Dashboard arayüzü (index.html, styles.css, app.js)
+├── client/AegisGraph.Client/  # C# WinForms + DevExpress masaüstü istemcisi
 ├── docs/                      # Rapor, UML (.puml), ekran görüntüleri, DevExpress rehberi
 ├── packaging/                 # Windows başlatıcısı ve kurulum paketi betikleri
 ├── scripts/                   # Ekran görüntüsü ve rapor üretici betikler
@@ -338,7 +339,29 @@ java -jar plantuml.jar -tpng docs/diagrams/*.puml
 
 ## C# Windows Forms + DevExpress arayüzü
 
-Planlanan **C# Windows Forms + DevExpress** masaüstü istemcisi, sunucuya REST/SSE üzerinden bağlanacak. API sözleşmesi, form listesi, kontrol eşleştirmesi ve örnek C# iskeleti [DevExpress arayüz rehberinde](docs/DEVEXPRESS_ARAYUZ.md) yer alır.
+Masaüstü istemcisi yalnızca **DevExpress WinForms 26.1** bileşenleriyle yazılmıştır (`client/AegisGraph.Client`, .NET 9). Sunucuya REST ve SSE ile bağlanır; formlarda iş mantığı yoktur, tüm HTTP erişimi `ApiClient` sınıfındadır.
+
+| Form | DevExpress kontrolleri | İşlev |
+|---|---|---|
+| `FrmAna` | `RibbonForm`, `RibbonControl`, `XtraTabbedMdiManager` | Gezinti, sekmeli çalışma alanı, bağlantı durumu |
+| `FrmDashboard` | `TileControl`, `GridControl` | KPI kutucukları ve SSE ile canlı işlem akışı (tetiklenen kurallar görünür) |
+| `FrmAlarmlar` | `GridControl`, `ComboBoxEdit`, `SpinEdit` | Durum ve minimum skor filtresi, çift tıkla detay |
+| `FrmAlarmDetay` | `GridControl`, `RepositoryItemProgressBar`, `MemoEdit` | Kural isabetleri ve SHAP etkenleri, soruşturma özeti, analist kararı (HITL) |
+| `FrmKurallar` | `GridControl` | Kural kataloğu (R01…R13) ve geçerli eşikler |
+| `FrmGraf` | `DiagramControl` | Hesap ağ haritası (hesap, cihaz, IP bloğu, para akışı) |
+| `FrmSimulator` | `RadioGroup`, `SpinEdit` | Demo trafiği başlatma |
+| `FrmRaporlar` | `PdfViewer` | Alarm ve özet PDF raporlarını görüntüleme ve kaydetme |
+
+Çalıştırma (DevExpress 26.1 kurulu olmalı; paketler `client/AegisGraph.Client/nuget.config` ile yerel kurulumdan alınır):
+
+```powershell
+.\.venv\Scripts\python.exe -m src.api.main          # sunucu: http://127.0.0.1:8000
+dotnet run --project client/AegisGraph.Client          # istemci (farklı adres için ilk argüman)
+```
+
+Ekran görüntüleri `docs/assets/winforms/` altındadır. API sözleşmesi ve tasarım notları: [`docs/DEVEXPRESS_ARAYUZ.md`](docs/DEVEXPRESS_ARAYUZ.md).
+
+![Dashboard](docs/assets/winforms/FrmDashboard.png)
 
 ## Ders raporu
 
