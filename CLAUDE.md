@@ -15,6 +15,7 @@ okuyarak başlar. Mimari kararlar burada; ayrıntılı domain kuralları `.antig
 | `src/models/` | LightGBM eğitimi, temporal değerlendirme, SHAP açıklayıcı, Alert yazımı |
 | `src/api/` | FastAPI gerçek zamanlı skorlama ve SSE ile canlı işlem/alert akışı |
 | `src/agent/` | Otonom soruşturma ajanı (Alert → kanıt toplama → rapor) |
+| `client/AegisGraph.Client/` | C# WinForms + **yalnızca DevExpress** masaüstü istemcisi (.NET 9; `ApiClient`, `Forms/Frm*`); `dotnet build` ile derlenir |
 | `src/dashboard/` | Sıfır Node.js gerektiren etkileşimli SOC Dashboard (`static/`) |
 
 ## Komutlar (Windows, proje kökünden)
