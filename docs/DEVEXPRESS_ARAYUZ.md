@@ -1,9 +1,7 @@
 # C# Windows Forms + DevExpress Arayüz Rehberi
 
-Bu belge, AegisGraph sunucusunu tüketen **DevExpress WinForms** istemcisini **elle** geliştirmek için
-gereken her şeyi toplar: API sözleşmesi, önerilen formlar, kontrol eşleştirmesi ve örnek C# iskeleti.
-Arayüz kodu bu repoda **henüz yoktur** — rapordaki "Formların tasarımı" bölümü bu istemcinin
-ekran görüntüleriyle tamamlanacaktır.
+Bu belge, AegisGraph sunucusunu tüketen **DevExpress WinForms** istemcisinin (`client/AegisGraph.Client`) API sözleşmesini ve tasarım notlarını toplar: API sözleşmesi, önerilen formlar, kontrol eşleştirmesi ve örnek C# iskeleti.
+İstemci uygulanmıştır; ekran görüntüleri `docs/assets/winforms/` altındadır. Ekran yakalama için `AegisGraph.Client.exe <adres> --shots <klasör>`.
 
 > Makinede DevExpress 26.1 (`C:\Program Files\DevExpress 26.1`) ve .NET SDK 9/10/11 kurulu görünüyor.
 
