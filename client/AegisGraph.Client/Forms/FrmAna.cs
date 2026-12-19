@@ -40,6 +40,7 @@ public sealed class FrmAna : RibbonForm
     private void RegisterScreens()
     {
         Add("Dashboard", () => new FrmDashboard());
+        Add("PDF Raporlar", () => new FrmRaporlar());
     }
 
     private void Add(string caption, Func<Form> factory)
