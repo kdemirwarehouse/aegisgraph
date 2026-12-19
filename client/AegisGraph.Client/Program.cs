@@ -11,8 +11,12 @@ internal static class Program
     {
         ApplicationConfiguration.Initialize();
         DevExpress.LookAndFeel.UserLookAndFeel.Default.SetSkinStyle(DevExpress.LookAndFeel.SkinStyle.WXICompact);
+        var shots = args.SkipWhile(a => a != "--shots").Skip(1).FirstOrDefault();
+        args = args.TakeWhile(a => a != "--shots").ToArray();
         var url = args.FirstOrDefault() ?? Environment.GetEnvironmentVariable("AEGIS_URL") ?? "http://127.0.0.1:8000";
         Session.Api = new ApiClient(url, Environment.GetEnvironmentVariable("AEGIS_API_KEY"));
-        Application.Run(new FrmAna());
+        var main = new FrmAna();
+        if (shots is not null) main.Shown += async (_, _) => await main.CaptureAllAsync(shots);
+        Application.Run(main);
     }
 }

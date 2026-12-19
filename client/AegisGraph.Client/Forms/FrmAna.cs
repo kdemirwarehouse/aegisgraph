@@ -13,6 +13,7 @@ public sealed class FrmAna : RibbonForm
     private readonly BarStaticItem _status = new();
     private readonly XtraTabbedMdiManager _tabs = new();
     private readonly Dictionary<string, Form> _open = new();
+    private readonly List<(string Caption, Func<Form> Factory)> _screens = new();
 
     public FrmAna()
     {
@@ -49,6 +50,7 @@ public sealed class FrmAna : RibbonForm
 
     private void Add(string caption, Func<Form> factory)
     {
+        _screens.Add((caption, factory));
         var item = new BarButtonItem { Caption = caption };
         item.ItemClick += (_, _) => Open(caption, factory);
         _ribbon.Items.Add(item);
@@ -76,5 +78,44 @@ public sealed class FrmAna : RibbonForm
         {
             _status.Caption = $"Sunucuya bağlanılamadı: {Session.Api.BaseUrl}";
         }
+    }
+
+    /// <summary>Rapor için: her ekranı açıp yalnızca bu pencerenin alanını PNG olarak kaydeder.</summary>
+    public async Task CaptureAllAsync(string dir)
+    {
+        Directory.CreateDirectory(dir);
+        WindowState = FormWindowState.Normal;
+        Bounds = new Rectangle(60, 40, 1280, 780);
+        TopMost = true;
+        Activate();
+        await Task.Delay(1500);
+        var first = (await Session.Api.GetAlertsAsync(limit: 1)).items.First();
+        var names = new Dictionary<string, string>
+        {
+            ["Dashboard"] = "FrmDashboard", ["Ağ Haritası"] = "FrmGraf", ["Simülatör"] = "FrmSimulator",
+            ["Alarmlar"] = "FrmAlarmlar", ["Kurallar"] = "FrmKurallar", ["PDF Raporlar"] = "FrmRaporlar",
+        };
+        foreach (var (caption, factory) in _screens)
+        {
+            Open(caption, factory);
+            if (caption == "Dashboard") { await Session.Api.RunSimulatorAsync("ALL", 12); await Task.Delay(6000); }
+            if (caption == "PDF Raporlar" && _open[caption] is FrmRaporlar r) await r.OpenAlertAsync(first.alert_id);
+            await Task.Delay(3500);
+            Snap(Path.Combine(dir, names[caption] + ".png"));
+        }
+        var detail = new FrmAlarmDetay(await Session.Api.GetAlertAsync(first.alert_id)) { MdiParent = this };
+        detail.Show();
+        await Task.Delay(3000);
+        Snap(Path.Combine(dir, "FrmAlarmDetay.png"));
+        Close();
+    }
+
+    private void Snap(string path)
+    {
+        Activate();
+        Application.DoEvents();
+        using var bmp = new Bitmap(Width, Height);
+        using (var g = Graphics.FromImage(bmp)) g.CopyFromScreen(Location, Point.Empty, Size);
+        bmp.Save(path, System.Drawing.Imaging.ImageFormat.Png);
     }
 }

@@ -18,7 +18,7 @@ public sealed class FrmGraf : FrmBase
     {
         _hops.Properties.MinValue = 1;
         _hops.Properties.MaxValue = 3;
-        _hops.Value = 2;
+        _hops.Value = 1;
         _account.Text = accountId ?? "";
         var go = new SimpleButton { Text = "Haritayı çiz", Width = 110 };
         var bar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 44, Padding = new Padding(6) };
@@ -52,8 +52,15 @@ public sealed class FrmGraf : FrmBase
         Render(g);
     }
 
-    private void Render(AccountGraph g)
+    private const int MaxNodes = 40;
+
+    private void Render(AccountGraph full)
     {
+        // Çok büyük ağlarda çizim kilitlenmesin diye merkez + en çok uyarılı düğümlerle sınırlanır.
+        var keep = full.nodes.OrderByDescending(n => n.is_center).ThenByDescending(n => n.alert_count)
+            .Take(MaxNodes).Select(n => n.id).ToHashSet();
+        var g = full with { nodes = full.nodes.Where(n => keep.Contains(n.id)).ToList(), edges = full.edges.Where(e => keep.Contains(e.source) && keep.Contains(e.target)).ToList() };
+        if (g.nodes.Count < full.nodes.Count) _info.Text += $" (ilk {g.nodes.Count} düğüm gösteriliyor)";
         _diagram.Items.Clear();
         var shapes = new Dictionary<string, DiagramShape>();
         var center = g.nodes.FirstOrDefault(n => n.is_center) ?? g.nodes.First();
@@ -81,7 +88,7 @@ public sealed class FrmGraf : FrmBase
         foreach (var e in g.edges)
         {
             if (!shapes.TryGetValue(e.source, out var a) || !shapes.TryGetValue(e.target, out var b)) continue;
-            var c = new DiagramConnector(a, b) { Type = ConnectorType.Curved, EndArrow = ArrowDescriptions.Filled90 };
+            var c = new DiagramConnector(a, b) { Type = ConnectorType.Straight, EndArrow = ArrowDescriptions.Filled90 };
             if (e.edge_type == "money_flow") c.Content = $"{e.tx_count} işlem";
             else c.Appearance.BorderColor = Color.Gray;
             _diagram.Items.Add(c);
