@@ -61,9 +61,12 @@ public abstract class FrmBase : XtraForm
     protected async Task RunAsync(Func<Task> work)
     {
         try { await work(); }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidOperationException)
+        catch (Exception) when (IsDisposed) { /* form kapanırken uçuştaki iş sessizce bırakılır */ }
+        catch (Exception ex)
         {
-            XtraMessageBox.Show(this, $"Sunucuya erişilemedi veya istek başarısız oldu.\n\n{ex.Message}",
+            var network = ex is HttpRequestException or TaskCanceledException;
+            XtraMessageBox.Show(this,
+                (network ? "Sunucuya erişilemedi veya istek başarısız oldu." : "İşlem başarısız oldu.") + $"\n\n{ex.Message}",
                 "AegisGraph", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }

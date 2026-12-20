@@ -10,6 +10,9 @@ internal static class Program
     private static void Main(string[] args)
     {
         ApplicationConfiguration.Initialize();
+        Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+        Application.ThreadException += (_, e) => DevExpress.XtraEditors.XtraMessageBox.Show(
+            $"Beklenmeyen hata: {e.Exception.Message}", "AegisGraph", MessageBoxButtons.OK, MessageBoxIcon.Error);
         DevExpress.LookAndFeel.UserLookAndFeel.Default.SetSkinStyle(DevExpress.LookAndFeel.SkinStyle.WXI, DevExpress.LookAndFeel.SkinSvgPalette.WXI.Darkness);
         var shots = args.SkipWhile(a => a != "--shots").Skip(1).FirstOrDefault();
         args = args.TakeWhile(a => a != "--shots").ToArray();
