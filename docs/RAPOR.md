@@ -218,7 +218,7 @@ Canlı olay akışı, ağ haritası ve SHAP/kural gerekçeleri tek ekranda gör�
 
 İstemci `client/AegisGraph.Client` altındadır (.NET 9, DevExpress WinForms 26.1). Arayüzde yalnızca DevExpress bileşenleri kullanılmıştır.
 
-**`FrmAna`** — Ana pencere: Ribbon gezinti, sekmeli (MDI) çalışma alanı ve durum çubuğunda sunucu bağlantısı.
+**`FrmAna`** — Ana pencere: koyu (WXI Darkness) temada sol yan menü, üstte sunucu bağlantı hapı, alarm sayısı rozeti ve ekranların gömüldüğü içerik alanı.
 
 ![FrmAna](assets/winforms/FrmDashboard.png)
 

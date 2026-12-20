@@ -343,7 +343,7 @@ Masaüstü istemcisi yalnızca **DevExpress WinForms 26.1** bileşenleriyle yaz�
 
 | Form | DevExpress kontrolleri | İşlev |
 |---|---|---|
-| `FrmAna` | `RibbonForm`, `RibbonControl`, `XtraTabbedMdiManager` | Gezinti, sekmeli çalışma alanı, bağlantı durumu |
+| `FrmAna` | `XtraForm` + özel çizimli yan menü (`UI/`) | Sol gezinti, üst durum çubuğu, ekranların gömüldüğü içerik alanı |
 | `FrmDashboard` | `TileControl`, `GridControl` | KPI kutucukları ve SSE ile canlı işlem akışı (tetiklenen kurallar görünür) |
 | `FrmAlarmlar` | `GridControl`, `ComboBoxEdit`, `SpinEdit` | Durum ve minimum skor filtresi, çift tıkla detay |
 | `FrmAlarmDetay` | `GridControl`, `RepositoryItemProgressBar`, `MemoEdit` | Kural isabetleri ve SHAP etkenleri, soruşturma özeti, analist kararı (HITL) |
