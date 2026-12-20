@@ -83,7 +83,12 @@ public sealed class FrmAlarmDetay : FrmBase
         var s = Theme.Scale(this);
         var b = new PillButton(text, primary, width) { Height = (int)(36 * s), Margin = new Padding(0, 0, (int)(10 * s), 0) };
         if (tint is { } t) b.Tint = t;
-        b.Click += async (_, _) => await click();
+        b.Click += async (_, _) =>
+        {
+            b.Enabled = false;
+            try { await click(); }
+            finally { if (!IsDisposed) b.Enabled = true; }
+        };
         return b;
     }
 
@@ -125,11 +130,11 @@ public sealed class FrmAlarmDetay : FrmBase
         public string Aciklama { get; init; } = "";
     }
 
-    private Task LoadInvestigationAsync() => Task.Run(async () =>
+    private async Task LoadInvestigationAsync()
     {
         var inv = await Session.Api.GetInvestigationAsync(_alert.alert_id);
-        if (inv is not null) BeginInvoke(() => ShowInvestigation(inv));
-    });
+        if (inv is not null && !IsDisposed) ShowInvestigation(inv);
+    }
 
     private void ShowInvestigation(Investigation inv)
         => _memo.Text = $"Tipoloji: {inv.suspected_typology}\r\nGüven: {inv.confidence_score:0.00}\r\nÖnerilen aksiyon: {inv.recommended_action}\r\n\r\n{inv.executive_summary_tr}";
@@ -144,6 +149,9 @@ public sealed class FrmAlarmDetay : FrmBase
     /// <summary>Analist kararını sunucuya yazar (Human-in-the-Loop).</summary>
     private Task DecideAsync(string status) => RunAsync(async () =>
     {
+        if (status == "CONFIRMED_FRAUD" && XtraMessageBox.Show(this,
+                "Bu alarm dolandırıcılık olarak onaylanacak. Emin misiniz?", "AegisGraph",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
         await Session.Api.UpdateAlertAsync(_alert.alert_id, status, string.IsNullOrWhiteSpace(_note.Text) ? null : _note.Text);
         XtraMessageBox.Show(this, $"Karar kaydedildi: {status}", "AegisGraph");
         DialogResult = DialogResult.OK;
