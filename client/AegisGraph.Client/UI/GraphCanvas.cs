@@ -298,7 +298,7 @@ public sealed class GraphCanvas : Control
         var vw = Math.Min(260f, lines.Max(l => Painter.Measure(g, l.Value, vf).Width));
         const float lh = 20, pad = 12;
         var w = kw + vw + pad * 2 + 14; var h = lines.Count * lh + pad * 2 - 4;
-        var x = _mouse.X + 16; var y = _mouse.Y + 16;
+        float x = _mouse.X + 16, y = _mouse.Y + 16;
         if (x + w > Width - 6) x = _mouse.X - w - 12;
         if (y + h > Height - 6) y = _mouse.Y - h - 12;
         x = Math.Max(6, x); y = Math.Max(6, y);
