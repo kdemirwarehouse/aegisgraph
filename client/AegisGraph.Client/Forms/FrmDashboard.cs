@@ -26,6 +26,8 @@ public sealed class FrmDashboard : FrmBase
     private int _liveCount;
     private double _riskSum;
     private int? _firstTotal;
+    private readonly System.Collections.Concurrent.ConcurrentQueue<LiveRow> _pending = new();
+    private readonly System.Windows.Forms.Timer _flush = new() { Interval = 250 };
 
     public sealed class LiveRow
     {
@@ -89,13 +91,15 @@ public sealed class FrmDashboard : FrmBase
         RefreshDonut();
         Shown += async (_, _) => { await RunAsync(RefreshKpiAsync); _ = StartStreamAsync(); };
         _poll.Tick += async (_, _) => { try { await RefreshKpiAsync(); } catch (Exception) { /* KPI yoklaması sessizce bir sonraki turu bekler */ } };
+        _flush.Tick += (_, _) => FlushPending();
+        _flush.Start();
         _poll.Start();
     }
 
     /// <summary>Gömülü formda FormClosing tetiklenmediği için akış ve zamanlayıcı burada sonlandırılır.</summary>
     protected override void Dispose(bool disposing)
     {
-        if (disposing) { _cts.Cancel(); _poll.Dispose(); _cts.Dispose(); }
+        if (disposing) { _cts.Cancel(); _poll.Dispose(); _flush.Dispose(); _cts.Dispose(); }
         base.Dispose(disposing);
     }
 
@@ -159,11 +163,12 @@ public sealed class FrmDashboard : FrmBase
                     if (IsDisposed || !IsHandleCreated) return;
                     try
                     {
-                        BeginInvoke(() =>
+                        if (ev.Type == "transaction" && Parse(ev.Data) is { } row) _pending.Enqueue(row);
+                        if (first)
                         {
-                            if (first) { first = false; _stream.Set("Canlı akış bağlı", Theme.Green); }
-                            if (ev.Type == "transaction" && Parse(ev.Data) is { } row) AddRow(row);
-                        });
+                            first = false;
+                            BeginInvoke(() => _stream.Set("Canlı akış bağlı", Theme.Green));
+                        }
                     }
                     catch (InvalidOperationException) { /* tutamak yok edildi */ }
                 }, _cts.Token));
@@ -196,16 +201,27 @@ public sealed class FrmDashboard : FrmBase
         catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException) { return null; }
     }
 
-    private void AddRow(LiveRow row)
+    /// <summary>Biriken olayları tek seferde gride ve grafiklere uygular (olay başına yeniden çizim yok).</summary>
+    private void FlushPending()
     {
-        _rows.Insert(0, row);
-        if (_rows.Count > 200) _rows.RemoveAt(_rows.Count - 1);
-        _liveCount++;
-        _riskSum += row.Risk;
-        if (_decisions.ContainsKey(row.Karar)) _decisions[row.Karar]++;
+        if (_pending.IsEmpty) return;
+        var any = false;
+        _rows.RaiseListChangedEvents = false;
+        while (_pending.TryDequeue(out var row))
+        {
+            any = true;
+            _rows.Insert(0, row);
+            if (_rows.Count > 200) _rows.RemoveAt(_rows.Count - 1);
+            _liveCount++;
+            _riskSum += row.Risk;
+            if (_decisions.ContainsKey(row.Karar)) _decisions[row.Karar]++;
+            _trend.Push(row.Risk);
+        }
+        _rows.RaiseListChangedEvents = true;
+        if (!any) return;
+        _rows.ResetBindings();
         _kLive.Push(_liveCount);
         _kLive.Set(_liveCount.ToString("n0") + " olay", $"ortalama risk {_riskSum / _liveCount:0.000}", Theme.Muted);
-        _trend.Push(row.Risk);
         RefreshDonut();
     }
 
