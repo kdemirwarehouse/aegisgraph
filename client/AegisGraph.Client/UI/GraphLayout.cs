@@ -33,7 +33,7 @@ public sealed class VEdge
 public static class GraphLayout
 {
     public const float NodeW = 150, NodeH = 46, CenterW = 196, CenterH = 62;
-    private const float Pad = 30, RingGap = 190, Stagger = 70;
+    private const float Pad = 30, RingGap = 170, Stagger = 64, XStretch = 1.6f;
 
     public static (List<VNode> Nodes, List<VEdge> Edges) Radial(AccountGraph g)
     {
@@ -89,13 +89,13 @@ public static class GraphLayout
                 .ToList();
             // İki kademeli (zigzag) yerleşimde her kademe n/2 düğüm taşır
             var perTier = ring.Count > 10 ? Math.Ceiling(ring.Count / 2.0) : ring.Count;
-            var needed = (float)(perTier * (NodeW + Pad) / (2 * Math.PI));
-            var radius = Math.Max(prevRadius + RingGap, Math.Max(needed, d == 1 ? RingGap + 40 : 0));
+            var needed = (float)(perTier * (NodeH + Pad) / (2 * Math.PI) * 1.5); // yatay elipste çevre daha uzun
+            var radius = Math.Max(prevRadius + RingGap, Math.Max(needed, d == 1 ? RingGap : 0));
             for (var i = 0; i < ring.Count; i++)
             {
                 var a = 2 * Math.PI * i / ring.Count - Math.PI / 2;
                 var r = radius + (ring.Count > 10 && i % 2 == 1 ? Stagger : 0);
-                ring[i].X = (float)(r * Math.Cos(a));
+                ring[i].X = (float)(r * Math.Cos(a)) * XStretch;
                 ring[i].Y = (float)(r * Math.Sin(a));
                 angle[ring[i].Node.id] = a;
             }

@@ -238,13 +238,19 @@ public sealed class GraphCanvas : Control
         var inner = RectangleF.Inflate(r, -9 * _scale, 0);
         if (_scale < 0.5f)
         {
-            Painter.Text(g, n.Node.label, Theme.Semibold(7f), textColor, inner, StringAlignment.Center);
+            Painter.Text(g, n.Node.node_type == "account" ? n.Node.id : n.Node.label, Theme.Semibold(7f), textColor, RectangleF.Inflate(r, -2, 0), StringAlignment.Center);
             return;
         }
         var top = new RectangleF(inner.X, r.Y + r.Height * 0.08f, inner.Width, r.Height * 0.46f);
         var bot = new RectangleF(inner.X, r.Y + r.Height * 0.50f, inner.Width, r.Height * 0.42f);
         if (n.Node.node_type == "account")
         {
+            if (_scale < 0.7f)
+            {
+                // Küçük ölçekte ad sığmaz: kısa ve benzersiz hesap numarası tek satırda gösterilir (tam ad araç ipucunda)
+                Painter.Text(g, n.Node.id, Theme.Semibold(7.5f), textColor, RectangleF.Inflate(r, -2, 0), StringAlignment.Center);
+                return;
+            }
             Painter.Text(g, n.Node.label, Theme.Semibold((n.Node.is_center ? 10f : 9f) * fs), textColor, top, StringAlignment.Center);
             Painter.Text(g, n.Node.id, Theme.Font(7.5f * fs), muted, bot, StringAlignment.Center);
         }
