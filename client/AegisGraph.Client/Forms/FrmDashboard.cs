@@ -88,9 +88,15 @@ public sealed class FrmDashboard : FrmBase
 
         RefreshDonut();
         Shown += async (_, _) => { await RunAsync(RefreshKpiAsync); _ = StartStreamAsync(); };
-        _poll.Tick += async (_, _) => { try { await RefreshKpiAsync(); } catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException) { } };
+        _poll.Tick += async (_, _) => { try { await RefreshKpiAsync(); } catch (Exception) { /* KPI yoklaması sessizce bir sonraki turu bekler */ } };
         _poll.Start();
-        FormClosing += (_, _) => { _cts.Cancel(); _poll.Stop(); };
+    }
+
+    /// <summary>Gömülü formda FormClosing tetiklenmediği için akış ve zamanlayıcı burada sonlandırılır.</summary>
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) { _cts.Cancel(); _poll.Dispose(); _cts.Dispose(); }
+        base.Dispose(disposing);
     }
 
     private void SetupGrid()
@@ -139,20 +145,34 @@ public sealed class FrmDashboard : FrmBase
         _kOpen.Set(open.total.ToString("n0"), all.total > 0 ? $"toplamın %{100.0 * open.total / all.total:0} · analist bekliyor" : "—", open.total > 0 ? Theme.Orange : Theme.Muted);
     }
 
+    /// <summary>SSE akışını okur; kopma durumunda iptal edilene kadar 3 sn arayla yeniden bağlanır.</summary>
     private async Task StartStreamAsync()
     {
-        try
+        while (!_cts.IsCancellationRequested)
         {
-            _stream.Set("Canlı akış bağlı", Theme.Green);
-            await Task.Run(() => Session.Api.ReadStreamAsync(ev =>
+            try
             {
-                if (ev.Type != "transaction") return;
-                var row = Parse(ev.Data);
-                if (row is not null && IsHandleCreated && !IsDisposed) BeginInvoke(() => AddRow(row));
-            }, _cts.Token));
+                _stream.Set("Canlı akışa bağlanıyor…", Theme.Yellow);
+                var first = true;
+                await Task.Run(() => Session.Api.ReadStreamAsync(ev =>
+                {
+                    if (IsDisposed || !IsHandleCreated) return;
+                    try
+                    {
+                        BeginInvoke(() =>
+                        {
+                            if (first) { first = false; _stream.Set("Canlı akış bağlı", Theme.Green); }
+                            if (ev.Type == "transaction" && Parse(ev.Data) is { } row) AddRow(row);
+                        });
+                    }
+                    catch (InvalidOperationException) { /* tutamak yok edildi */ }
+                }, _cts.Token));
+            }
+            catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or IOException) { }
+            if (_cts.IsCancellationRequested || IsDisposed) break;
+            _stream.Set("Yeniden bağlanıyor…", Theme.Red);
+            try { await Task.Delay(3000, _cts.Token); } catch (OperationCanceledException) { break; }
         }
-        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or IOException) { }
-        if (!IsDisposed && !_cts.IsCancellationRequested) _stream.Set("Canlı akış kesildi", Theme.Red);
     }
 
     private static LiveRow? Parse(string json)
