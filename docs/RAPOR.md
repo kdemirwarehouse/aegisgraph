@@ -248,7 +248,7 @@ Canlı olay akışı, ağ haritası ve SHAP/kural gerekçeleri tek ekranda gör�
 
 *Şekil 3.9 – FrmKurallar ekranı.*
 
-**`FrmGraf`** — `DiagramControl` ile hesap ağ haritası: merkez hesap, ortak cihaz ve IP blokları, para akışı kenarları.
+**`FrmGraf`** — Koyu, özel çizimli `GraphCanvas` ile hesap ağ haritası: merkez hesap, ortak cihaz ve IP blokları, oklu para akışı kenarları; radyal yerleşim, yakınlaştırma/kaydırma, hover vurgusu ve gerçek verili araç ipucu. (`DiagramControl` tuvali API ile koyulaştırılamadığı için değiştirildi.)
 
 ![FrmGraf](assets/winforms/FrmGraf.png)
 
