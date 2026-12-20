@@ -28,6 +28,8 @@ public sealed class FrmGraf : FrmBase
         AddField("Atlama", _hops);
         Actions.Controls.Add(go);
 
+        _diagram.LookAndFeel.UseDefaultLookAndFeel = false;
+        _diagram.LookAndFeel.SetSkinStyle(DevExpress.LookAndFeel.SkinStyle.WXI, DevExpress.LookAndFeel.SkinSvgPalette.WXI.Darkness);
         _diagram.BackColor = Theme.Surface;
         _diagram.OptionsView.ShowRulers = false;
         _diagram.OptionsView.ShowGrid = false;
