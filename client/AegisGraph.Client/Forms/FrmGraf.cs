@@ -79,6 +79,7 @@ public sealed class FrmGraf : FrmBase
         var g = full with { nodes = full.nodes.Where(n => keep.Contains(n.id)).ToList(), edges = full.edges.Where(e => keep.Contains(e.source) && keep.Contains(e.target)).ToList() };
         if (g.nodes.Count < full.nodes.Count) _card.Subtitle += $" (ilk {g.nodes.Count} düğüm)";
         _diagram.Items.Clear();
+        if (g.nodes.Count == 0) { _card.Subtitle = "düğüm bulunamadı"; return; }
         var shapes = new Dictionary<string, DiagramShape>();
         var center = g.nodes.FirstOrDefault(n => n.is_center) ?? g.nodes.First();
         var others = g.nodes.Where(n => n.id != center.id).ToList();
