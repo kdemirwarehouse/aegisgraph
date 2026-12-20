@@ -1,5 +1,6 @@
 using AegisGraph.Client.Models;
 using AegisGraph.Client.Services;
+using AegisGraph.Client.UI;
 using DevExpress.Diagram.Core;
 using DevExpress.XtraDiagram;
 using DevExpress.XtraEditors;
@@ -10,25 +11,39 @@ namespace AegisGraph.Client.Forms;
 public sealed class FrmGraf : FrmBase
 {
     private readonly DiagramControl _diagram = new() { Dock = DockStyle.Fill };
-    private readonly TextEdit _account = new() { Width = 140 };
+    private readonly TextEdit _account = new() { Width = 150 };
     private readonly SpinEdit _hops = new() { Width = 60 };
-    private readonly LabelControl _info = new() { Padding = new Padding(12, 6, 0, 0) };
+    private readonly CardPanel _card = new("Hesap ilişki ağı") { Dock = DockStyle.Fill };
 
-    public FrmGraf(string? accountId = null) : base("Hesap Ağ Haritası")
+    public FrmGraf(string? accountId = null) : base("Ağ Haritası", "Hesapların paylaştığı cihaz, IP bloğu ve para akışı — halka ve mule tespiti için")
     {
+        var s = Theme.Scale(this);
         _hops.Properties.MinValue = 1;
         _hops.Properties.MaxValue = 3;
         _hops.Value = 1;
         _account.Text = accountId ?? "";
-        var go = new SimpleButton { Text = "Haritayı çiz", Width = 110 };
-        var bar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 44, Padding = new Padding(6) };
-        bar.Controls.AddRange(new Control[]
+        var go = new PillButton("Haritayı çiz", true, 130) { Height = (int)(34 * s) };
+        go.Margin = new Padding((int)(12 * s), (int)(2 * s), 0, 0);
+        AddField("Hesap no", _account);
+        AddField("Atlama", _hops);
+        Actions.Controls.Add(go);
+
+        _diagram.BackColor = Theme.Surface;
+        _diagram.OptionsView.ShowRulers = false;
+        _diagram.OptionsView.ShowGrid = false;
+        _diagram.OptionsView.ShowPageBreaks = false;
+        _diagram.OptionsView.CanvasSizeMode = CanvasSizeMode.Fill;
+        _diagram.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
+
+        var legend = new Legend { Dock = DockStyle.Bottom, Height = (int)(30 * s) };
+        legend.SetItems(new (string, Color)[]
         {
-            new LabelControl { Text = "Hesap no:", Padding = new Padding(0, 6, 0, 0) }, _account,
-            new LabelControl { Text = "Atlama:", Padding = new Padding(10, 6, 0, 0) }, _hops, go, _info,
+            ("Merkez hesap", Theme.Blue), ("Alarmlı hesap", Theme.Red), ("Hesap", Theme.Faint), ("Cihaz", Theme.Purple), ("IP bloğu", Theme.Accent),
         });
-        Controls.Add(_diagram);
-        Controls.Add(bar);
+        _card.Controls.Add(_diagram);
+        _card.Controls.Add(legend);
+        Body.Controls.Add(_card);
+
         go.Click += async (_, _) => await RunAsync(DrawAsync);
         Shown += async (_, _) =>
         {
@@ -48,7 +63,7 @@ public sealed class FrmGraf : FrmBase
     {
         if (string.IsNullOrWhiteSpace(_account.Text)) return;
         var g = await Session.Api.GetGraphAsync(_account.Text.Trim(), (int)_hops.Value);
-        _info.Text = $"{g.node_count} düğüm · {g.edge_count} kenar" + (g.short_cycle_detected ? " · KISA DÖNGÜ TESPİT EDİLDİ" : "");
+        _card.Subtitle = $"{g.node_count} düğüm · {g.edge_count} kenar" + (g.short_cycle_detected ? " · KISA DÖNGÜ TESPİT EDİLDİ" : "");
         Render(g);
     }
 
@@ -60,7 +75,7 @@ public sealed class FrmGraf : FrmBase
         var keep = full.nodes.OrderByDescending(n => n.is_center).ThenByDescending(n => n.alert_count)
             .Take(MaxNodes).Select(n => n.id).ToHashSet();
         var g = full with { nodes = full.nodes.Where(n => keep.Contains(n.id)).ToList(), edges = full.edges.Where(e => keep.Contains(e.source) && keep.Contains(e.target)).ToList() };
-        if (g.nodes.Count < full.nodes.Count) _info.Text += $" (ilk {g.nodes.Count} düğüm gösteriliyor)";
+        if (g.nodes.Count < full.nodes.Count) _card.Subtitle += $" (ilk {g.nodes.Count} düğüm)";
         _diagram.Items.Clear();
         var shapes = new Dictionary<string, DiagramShape>();
         var center = g.nodes.FirstOrDefault(n => n.is_center) ?? g.nodes.First();
@@ -71,16 +86,17 @@ public sealed class FrmGraf : FrmBase
             var n = g.nodes[i];
             var isCenter = n.id == center.id;
             var idx = others.IndexOf(n);
-            var radius = 130 + (idx % 3) * 70;
+            var radius = 150 + (idx % 3) * 70;
             var angle = 2 * Math.PI * idx / Math.Max(1, others.Count);
-            var pos = isCenter ? new DevExpress.Utils.PointFloat((float)cx, (float)cy) : new DevExpress.Utils.PointFloat((float)(cx + radius * Math.Cos(angle) * 1.6), (float)(cy + radius * Math.Sin(angle)));
-            var shape = new DiagramShape(n.node_type == "account" ? BasicShapes.Ellipse : BasicShapes.Rectangle)
+            var pos = isCenter ? new DevExpress.Utils.PointFloat((float)cx, (float)cy) : new DevExpress.Utils.PointFloat((float)(cx + radius * Math.Cos(angle) * 1.7), (float)(cy + radius * Math.Sin(angle)));
+            var color = NodeColor(n, isCenter);
+            var shape = new DiagramShape(n.node_type == "account" ? BasicShapes.Ellipse : BasicShapes.RoundedRectangle)
             {
                 Position = pos,
-                Width = isCenter ? 120 : 90,
-                Height = isCenter ? 60 : 44,
+                Width = isCenter ? 128 : 96,
+                Height = isCenter ? 64 : 46,
                 Content = n.node_type == "account" ? n.label : $"{n.node_type}\n{n.label}",
-                Appearance = { BackColor = NodeColor(n, isCenter), ForeColor = Color.White },
+                Appearance = { BackColor = Theme.Lerp(Theme.Surface, color, 0.28), BorderColor = color, ForeColor = Theme.Text, BorderSize = isCenter ? 3 : 2 },
             };
             _diagram.Items.Add(shape);
             shapes[n.id] = shape;
@@ -88,9 +104,18 @@ public sealed class FrmGraf : FrmBase
         foreach (var e in g.edges)
         {
             if (!shapes.TryGetValue(e.source, out var a) || !shapes.TryGetValue(e.target, out var b)) continue;
-            var c = new DiagramConnector(a, b) { Type = ConnectorType.Straight, EndArrow = ArrowDescriptions.Filled90 };
-            if (e.edge_type == "money_flow") c.Content = $"{e.tx_count} işlem";
-            else c.Appearance.BorderColor = Color.Gray;
+            var c = new DiagramConnector(a, b) { Type = ConnectorType.Curved, EndArrow = ArrowDescriptions.Filled90 };
+            if (e.edge_type == "money_flow")
+            {
+                c.Content = $"{e.tx_count} işlem";
+                c.Appearance.BorderColor = Theme.Orange;
+                c.Appearance.ForeColor = Theme.Orange;
+            }
+            else
+            {
+                c.Appearance.BorderColor = Theme.Faint;
+                c.Appearance.ForeColor = Theme.Muted;
+            }
             _diagram.Items.Add(c);
         }
         _diagram.FitToDrawing();
@@ -98,9 +123,9 @@ public sealed class FrmGraf : FrmBase
 
     private static Color NodeColor(GraphNode n, bool isCenter)
     {
-        if (isCenter) return Color.FromArgb(32, 84, 147);
-        if (n.node_type == "device") return Color.FromArgb(120, 80, 160);
-        if (n.node_type == "ip_block") return Color.FromArgb(40, 120, 120);
-        return n.alert_count > 0 ? Color.FromArgb(180, 40, 60) : Color.FromArgb(90, 100, 110);
+        if (isCenter) return Theme.Blue;
+        if (n.node_type == "device") return Theme.Purple;
+        if (n.node_type == "ip_block") return Theme.Accent;
+        return n.alert_count > 0 ? Theme.Red : Theme.Faint;
     }
 }
