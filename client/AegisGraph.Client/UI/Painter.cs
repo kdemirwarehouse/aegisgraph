@@ -5,6 +5,8 @@ namespace AegisGraph.Client.UI;
 /// <summary>Ortak GDI+ çizim yardımcıları: yuvarlak köşe, çip, risk çubuğu, çizgi ikonlar.</summary>
 public static class Painter
 {
+    private static readonly Dictionary<(StringAlignment, StringAlignment), StringFormat> Formats = new();
+
     public static GraphicsPath Round(RectangleF r, float radius)
     {
         var d = Math.Min(radius * 2, Math.Min(r.Width, r.Height));
@@ -33,10 +35,15 @@ public static class Painter
     public static void Text(Graphics g, string text, Font font, Color color, RectangleF r,
         StringAlignment h = StringAlignment.Near, StringAlignment v = StringAlignment.Center)
     {
-        using var sf = new StringFormat(StringFormat.GenericTypographic)
+        StringFormat sf;
+        lock (Formats)
         {
-            Alignment = h, LineAlignment = v, Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap,
-        };
+            if (!Formats.TryGetValue((h, v), out sf!))
+                Formats[(h, v)] = sf = new StringFormat(StringFormat.GenericTypographic)
+                {
+                    Alignment = h, LineAlignment = v, Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap,
+                };
+        }
         using var b = new SolidBrush(color);
         g.DrawString(text, font, b, r, sf);
     }
