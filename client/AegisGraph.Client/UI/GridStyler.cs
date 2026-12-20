@@ -26,14 +26,15 @@ public static class GridStyler
         view.OptionsCustomization.AllowColumnMoving = false;
         view.OptionsCustomization.AllowQuickHideColumns = false;
         view.OptionsMenu.EnableColumnMenu = false;
-        view.RowHeight = 46;
-        view.ColumnPanelRowHeight = 38;
+        var dpi = Theme.Scale(grid);
+        view.RowHeight = (int)(46 * dpi);
+        view.ColumnPanelRowHeight = (int)(38 * dpi);
 
         var font = Theme.Font(9.5f);
         view.Appearance.Empty.BackColor = Theme.Surface;
         view.Appearance.Row.BackColor = Theme.Surface;
         view.Appearance.Row.ForeColor = Theme.Text;
-        view.Appearance.Row.Font = font;
+        view.Appearance.Row.Font = (Font)font.Clone();
         view.Appearance.Row.Options.UseBackColor = true;
         view.Appearance.Row.Options.UseForeColor = true;
         view.Appearance.Row.Options.UseFont = true;
@@ -47,7 +48,7 @@ public static class GridStyler
         view.Appearance.HorzLine.BackColor = Theme.Border;
         view.Appearance.HeaderPanel.BackColor = Theme.Surface;
         view.Appearance.HeaderPanel.ForeColor = Theme.Muted;
-        view.Appearance.HeaderPanel.Font = Theme.Semibold(8.5f);
+        view.Appearance.HeaderPanel.Font = (Font)Theme.Semibold(8.5f).Clone();
         view.Appearance.HeaderPanel.Options.UseBackColor = true;
         view.Appearance.HeaderPanel.Options.UseForeColor = true;
         view.Appearance.HeaderPanel.Options.UseFont = true;

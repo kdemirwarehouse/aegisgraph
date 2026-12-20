@@ -49,7 +49,7 @@ public sealed class FrmAlarmDetay : FrmBase
         _memo.Properties.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
         _memo.Properties.Appearance.BackColor = Theme.Surface;
         _memo.Properties.Appearance.ForeColor = Theme.Text;
-        _memo.Properties.Appearance.Font = Theme.Font(10f);
+        _memo.Properties.Appearance.Font = (Font)Theme.Font(10f).Clone();
         _memo.Properties.Appearance.Options.UseBackColor = true;
         _memo.Properties.Appearance.Options.UseForeColor = true;
         _memo.Properties.Appearance.Options.UseFont = true;
