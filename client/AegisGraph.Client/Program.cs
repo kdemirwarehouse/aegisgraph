@@ -10,7 +10,7 @@ internal static class Program
     private static void Main(string[] args)
     {
         ApplicationConfiguration.Initialize();
-        DevExpress.LookAndFeel.UserLookAndFeel.Default.SetSkinStyle(DevExpress.LookAndFeel.SkinStyle.WXICompact);
+        DevExpress.LookAndFeel.UserLookAndFeel.Default.SetSkinStyle(DevExpress.LookAndFeel.SkinStyle.WXI, DevExpress.LookAndFeel.SkinSvgPalette.WXI.Darkness);
         var shots = args.SkipWhile(a => a != "--shots").Skip(1).FirstOrDefault();
         args = args.TakeWhile(a => a != "--shots").ToArray();
         var url = args.FirstOrDefault() ?? Environment.GetEnvironmentVariable("AEGIS_URL") ?? "http://127.0.0.1:8000";
