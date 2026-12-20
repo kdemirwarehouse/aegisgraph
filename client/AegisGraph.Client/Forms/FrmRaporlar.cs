@@ -58,6 +58,11 @@ public sealed class FrmRaporlar : FrmBase
     {
         if (_current is null) { XtraMessageBox.Show(this, "Önce bir rapor açın.", "AegisGraph"); return; }
         using var dlg = new SaveFileDialog { Filter = "PDF|*.pdf", FileName = _currentName };
-        if (dlg.ShowDialog(this) == DialogResult.OK) File.WriteAllBytes(dlg.FileName, _current);
+        if (dlg.ShowDialog(this) != DialogResult.OK) return;
+        try { File.WriteAllBytes(dlg.FileName, _current); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            XtraMessageBox.Show(this, $"Dosya kaydedilemedi.\n\n{ex.Message}", "AegisGraph", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
     }
 }

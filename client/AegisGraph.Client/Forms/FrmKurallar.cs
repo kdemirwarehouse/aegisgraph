@@ -49,7 +49,6 @@ public sealed class FrmKurallar : FrmBase
     {
         var cat = await Session.Api.GetRulesAsync();
         _mode.Set($"Mod: {cat.mode.ToUpperInvariant()}  ·  motor {(cat.enabled ? "açık" : "kapalı")}", cat.enabled ? Theme.Green : Theme.Red);
-        _mode.Left = Actions.Width - _mode.Width;
         _rulesCard.Subtitle = $"{cat.rules.Count} kural";
         _grid.DataSource = cat.rules.Select(r => new RuleRow { Kural = r.rule_id, Ad = r.name, Tipoloji = r.typology, Siddet = r.severity, Agirlik = r.weight, Aciklama = r.description }).ToList();
         _view.PopulateColumns();
@@ -63,7 +62,7 @@ public sealed class FrmKurallar : FrmBase
         _view.Columns["Siddet"].Width = 110;
         _view.Columns["Agirlik"].Width = 150;
         _view.Columns["Aciklama"].Width = 420;
-        _thr.DataSource = cat.thresholds.Select(k => new ThresholdRow { Esik = k.Key, Deger = k.Value.ToString() }).ToList();
+        _thr.DataSource = cat.thresholds.Select(k => new ThresholdRow { Esik = k.Key, Deger = k.Value.ToString() ?? "—" }).ToList();
         _thrView.PopulateColumns();
         GridStyler.Prepare(_thrView);
         _thrView.Columns["Esik"].Caption = "EŞİK / PARAMETRE";

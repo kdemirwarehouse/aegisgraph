@@ -81,6 +81,7 @@ public abstract class FrmBase : XtraForm
             Margin = new Padding((int)(14 * s), (int)(9 * s), (int)(6 * s), 0),
         };
         editor.Margin = new Padding(0, (int)(3 * s), 0, 0);
+        editor.Width = (int)(editor.Width * s);
         Actions.Controls.Add(l);
         Actions.Controls.Add(editor);
     }
