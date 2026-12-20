@@ -67,7 +67,7 @@ public sealed class FrmAna : XtraForm
         Controls.Add(side);
 
         Shown += async (_, _) => { Navigate("Dashboard"); await RefreshStatusAsync(foot); };
-        _timer.Tick += async (_, _) => await RefreshStatusAsync(foot);
+        _timer.Tick += async (_, _) => { if (!IsDisposed) await RefreshStatusAsync(foot); };
         _timer.Start();
         FormClosed += (_, _) => _timer.Dispose();
     }
@@ -114,12 +114,13 @@ public sealed class FrmAna : XtraForm
         {
             var h = await Session.Api.GetHealthAsync();
             var open = await Session.Api.GetAlertsAsync("OPEN", limit: 1);
+            if (IsDisposed) return;
             _pill.Set($"Sunucu bağlı  ·  {h.processed_transactions:n0} işlem  ·  alarm eşiği {h.alert_threshold:0.00}", Theme.Green);
             _pill.Left = _top.Width - _pill.Width - (int)(28 * Theme.Scale(this));
             _open["Alarmlar"].Nav.SetBadge(open.total > 0 ? open.total.ToString("n0") : "");
             foot.Set(true, Session.Api.BaseUrl.ToString());
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidOperationException)
+        catch (Exception) when (!IsDisposed)
         {
             _pill.Set("Sunucuya bağlanılamadı", Theme.Red);
             _pill.Left = _top.Width - _pill.Width - (int)(28 * Theme.Scale(this));
