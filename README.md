@@ -348,7 +348,7 @@ Masaüstü istemcisi yalnızca **DevExpress WinForms 26.1** bileşenleriyle yaz�
 | `FrmAlarmlar` | `GridControl`, `ComboBoxEdit`, `SpinEdit` | Durum ve minimum skor filtresi, çift tıkla detay |
 | `FrmAlarmDetay` | `GridControl`, `RepositoryItemProgressBar`, `MemoEdit` | Kural isabetleri ve SHAP etkenleri, soruşturma özeti, analist kararı (HITL) |
 | `FrmKurallar` | `GridControl` | Kural kataloğu (R01…R13) ve geçerli eşikler |
-| `FrmGraf` | `DiagramControl` | Hesap ağ haritası (hesap, cihaz, IP bloğu, para akışı) |
+| `FrmGraf` | Özel çizimli `GraphCanvas` (`UI/`) | Koyu ağ haritası: radyal yerleşim, zoom/pan, hover vurgusu, araç ipucu |
 | `FrmSimulator` | `RadioGroup`, `SpinEdit` | Demo trafiği başlatma |
 | `FrmRaporlar` | `PdfViewer` | Alarm ve özet PDF raporlarını görüntüleme ve kaydetme |
 

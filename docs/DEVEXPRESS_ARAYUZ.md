@@ -74,7 +74,7 @@ Alternatif: Visual Studio + DevExpress Template Kit ile *DevExpress WinForms* ş
 | `FrmAlarmlar` | Alarm listesi ve filtre | `GridControl`+`GridView` (durum/skor filtresi), `LookUpEdit` (durum), `SimpleButton` (yenile) |
 | `FrmAlarmDetay` | Gerekçeler, kural isabetleri, karar | `GridControl` (`rule_hits`), `ProgressBarControl` (SHAP etkisi), `MemoEdit` (soruşturma özeti), karar butonları (HITL) |
 | `FrmKurallar` | Kural kataloğu ve eşikler | `GridControl` (R01..R13), `PropertyGridControl` (eşikler, salt-okunur) |
-| `FrmGraf` | Hesap ağ haritası | `DiagramControl` (düğüm/kenar çizimi) |
+| `FrmGraf` | Hesap ağ haritası | Özel çizimli `GraphCanvas` (DevExpress `DiagramControl` tuvali koyulaştırılamadığı için) |
 | `FrmSimulator` | Demo trafiği | `RadioGroup` (senaryo), `SpinEdit` (adet), `SimpleButton` |
 | `FrmRaporlar` | PDF çıktıları | `PdfViewer` (`LoadDocument(Stream)`), `SimpleButton` (kaydet/yazdır) |
 | `FrmGiris` (ops.) | `X-API-Key` girişi | `TextEdit`, `SimpleButton` |
