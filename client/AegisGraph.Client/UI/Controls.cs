@@ -15,6 +15,20 @@ public abstract class PaintControl : Control
     }
 
     protected float S => Theme.Scale(this);
+
+    private bool _dpiScaled;
+
+    /// <summary>Kurucuda 96 dpi'a göre verilen boyutları ilk tutamakta gerçek DPI'a ölçekler.</summary>
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        if (_dpiScaled) return;
+        _dpiScaled = true;
+        if (ScaleOnCreate && DeviceDpi != 96) Size = new Size((int)(Width * S), (int)(Height * S));
+    }
+
+    /// <summary>Sabit piksel boyutlu bileşenler true döndürür; Dock ile boyutlanan kartlar false.</summary>
+    protected virtual bool ScaleOnCreate => false;
 }
 
 /// <summary>Yuvarlak köşeli kart; başlık ve alt başlık çizer, içeriği iç boşluğa yerleştirir.</summary>
@@ -59,9 +73,14 @@ public sealed class CardPanel : PaintControl
         Painter.FillRound(g, new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f), 14 * s, Theme.Surface, Theme.Border);
         if (string.IsNullOrEmpty(_title)) return;
         var x = 18 * s;
-        Painter.Text(g, _title, Theme.Semibold(11f), Theme.Text, new RectangleF(x, 14 * s, Width - x * 2, 24 * s));
+        var titleFont = Theme.Semibold(11f);
+        var titleW = Painter.Measure(g, _title, titleFont).Width + 12 * s;
+        Painter.Text(g, _title, titleFont, Theme.Text, new RectangleF(x, 14 * s, Math.Min(titleW, Width - x * 2), 24 * s));
         if (!string.IsNullOrEmpty(_subtitle))
-            Painter.Text(g, _subtitle, Theme.Font(8.5f), Theme.Muted, new RectangleF(x, 14 * s, Width - x * 2, 24 * s), StringAlignment.Far);
+        {
+            var sx = x + titleW + 8 * s;
+            Painter.Text(g, _subtitle, Theme.Font(8.5f), Theme.Muted, new RectangleF(sx, 14 * s, Math.Max(0, Width - x - sx), 24 * s), StringAlignment.Far);
+        }
     }
 }
 
@@ -69,6 +88,8 @@ public sealed class CardPanel : PaintControl
 public sealed class KpiCard : PaintControl
 {
     private readonly List<double> _series = new();
+    private string _fitValue = "";
+    private float _fitWidth, _fitSize = 24f;
     public string Title { get; set; } = "";
     public string Value { get; set; } = "—";
     public string Sub { get; set; } = "";
@@ -104,8 +125,12 @@ public sealed class KpiCard : PaintControl
         Painter.Text(g, Title, Theme.Font(9f), Theme.Muted, new RectangleF(chip.Right + 10 * s, chip.Y, Width - chip.Right - 20 * s, chip.Height));
 
         var vw = _series.Count >= 2 ? Width * 0.5f : Width - 32 * s;
-        var vsize = 24f;
-        while (vsize > 11f && Painter.Measure(g, Value, Theme.Semibold(vsize)).Width > vw) vsize -= 1f;
+        if (_fitValue != Value || _fitWidth != vw)
+        {
+            _fitValue = Value; _fitWidth = vw; _fitSize = 24f;
+            while (_fitSize > 11f && Painter.Measure(g, Value, Theme.Semibold(_fitSize)).Width > vw) _fitSize -= 1f;
+        }
+        var vsize = _fitSize;
         Painter.Text(g, Value, Theme.Semibold(vsize), Theme.Text, new RectangleF(16 * s, 54 * s, vw, 40 * s));
         if (!string.IsNullOrEmpty(Sub))
             Painter.Text(g, Sub, Theme.Font(8.5f), SubColor, new RectangleF(16 * s, Height - 30 * s, Width - 32 * s, 20 * s));
@@ -201,6 +226,7 @@ public sealed class DonutChart : PaintControl
         var d = Math.Min(Height - 8 * s, Width * 0.46f);
         var ring = new RectangleF(4 * s, (Height - d) / 2, d, d);
         var th = 15f * s;
+        if (d <= th + 4) return;
         var arcRect = new RectangleF(ring.X + th / 2, ring.Y + th / 2, ring.Width - th, ring.Height - th);
         using (var track = new Pen(Theme.Border, th)) g.DrawEllipse(track, arcRect);
         if (total > 0)
@@ -236,6 +262,7 @@ public sealed class DonutChart : PaintControl
 /// <summary>Yuvarlak, vurgulu veya çerçeveli düğme.</summary>
 public sealed class PillButton : PaintControl
 {
+    protected override bool ScaleOnCreate => true;
     private bool _hover, _down;
     public bool Primary { get; set; } = true;
     public Color Tint { get; set; } = Theme.Accent;
@@ -285,6 +312,7 @@ public sealed class PillButton : PaintControl
 /// <summary>Hap biçimli segment filtresi (Stripe/Velrix tarzı sekme çipleri).</summary>
 public sealed class Segmented : PaintControl
 {
+    protected override bool ScaleOnCreate => true;
     private readonly List<string> _items = new();
     private readonly List<RectangleF> _rects = new();
     private int _selected;
@@ -338,12 +366,13 @@ public sealed class ChoiceList : PaintControl
 
     public ChoiceList() { Cursor = Cursors.Hand; }
 
-    public string SelectedKey => _items.Count == 0 ? "" : _items[_selected].Key;
+    public string SelectedKey => _items.Count == 0 ? "" : _items[Math.Min(_selected, _items.Count - 1)].Key;
 
     public void SetItems(IEnumerable<(string Key, string Title, string Desc, Color Color)> items)
     {
         _items.Clear();
         _items.AddRange(items);
+        _selected = Math.Min(_selected, Math.Max(0, _items.Count - 1));
         Invalidate();
     }
 
@@ -428,14 +457,14 @@ public sealed class NavButton : PaintControl
 /// <summary>Renkli nokta + metinli durum hapı.</summary>
 public sealed class StatusPill : PaintControl
 {
+    protected override bool ScaleOnCreate => true;
     public Color Dot { get; set; } = Theme.Faint;
     public StatusPill() { Height = 32; }
 
     public void Set(string text, Color dot)
     {
         Text = text; Dot = dot;
-        using var g = CreateGraphics();
-        Width = (int)(Painter.Measure(g, text, Theme.Font(9f)).Width + 46 * S);
+        Width = (int)(TextRenderer.MeasureText(text, Theme.Font(9f)).Width + 46 * S);
         Invalidate();
     }
 
@@ -454,6 +483,7 @@ public sealed class StatusPill : PaintControl
 /// <summary>Renk açıklaması (lejant) şeridi.</summary>
 public sealed class Legend : PaintControl
 {
+    protected override bool ScaleOnCreate => true;
     private readonly List<(string Label, Color Color)> _items = new();
     public Legend() { Height = 28; }
     public void SetItems(IEnumerable<(string, Color)> items) { _items.Clear(); _items.AddRange(items); Invalidate(); }
