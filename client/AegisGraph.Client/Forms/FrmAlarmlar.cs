@@ -50,14 +50,22 @@ public sealed class FrmAlarmlar : FrmBase
         refresh.Click += async (_, _) => await RunAsync(LoadAsync);
         _min.EditValueChanged += async (_, _) => await RunAsync(LoadAsync);
         _status.SelectedChanged += async (_, _) => await RunAsync(LoadAsync);
-        _view.DoubleClick += async (_, _) => await OpenSelectedAsync();
+        _view.DoubleClick += async (_, _) =>
+        {
+            var hit = _view.CalcHitInfo(_grid.PointToClient(Control.MousePosition));
+            if (hit.InRow) await OpenSelectedAsync();
+        };
         Shown += async (_, _) => await RunAsync(LoadAsync);
     }
 
+    private int _loadSeq;
+
     private async Task LoadAsync()
     {
+        var seq = ++_loadSeq;
         var status = _status.SelectedIndex > 0 ? _status.SelectedText : null;
         var list = await Session.Api.GetAlertsAsync(status, (double)_min.Value);
+        if (seq != _loadSeq) return; // daha yeni bir yükleme başladı: eski yanıtı at
         _items = list.items;
         _grid.DataSource = _items.Select(a => new AlertRow(a.alert_id, a.transaction_id, a.status, a.risk_score, a.amount,
             a.currency ?? "", a.sender_account_id ?? "", a.receiver_account_id ?? "", a.channel ?? "", a.transaction_timestamp ?? "")).ToList();
