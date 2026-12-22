@@ -1,0 +1,35 @@
+# Üretim benzeri yerel yığın: PostgreSQL 16 + AegisGraph API.
+# Parola .env dosyasından okunur (POSTGRES_PASSWORD); depoya yazılmaz.
+#   docker compose up -d db
+#   python -m src.database.migrate --target postgresql+psycopg://aegis:<parola>@localhost:5432/aegisgraph
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: aegis
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD .env içinde tanımlı olmalı}
+      POSTGRES_DB: aegisgraph
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aegis -d aegisgraph"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: .
+    profiles: ["app"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      AEGIS_DATABASE__URL: postgresql+psycopg://aegis:${POSTGRES_PASSWORD}@db:5432/aegisgraph
+    ports:
+      - "7860:7860"
+
+volumes:
+  pgdata:

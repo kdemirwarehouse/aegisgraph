@@ -31,6 +31,11 @@ class DatabaseSettings(BaseModel):
     url: str | None = None
     path: Path = DATA_DIR / "aegisgraph.db"
     echo: bool = False
+    # Yalnızca istemci/sunucu veritabanlarında (PostgreSQL) kullanılan bağlantı havuzu ayarları
+    pool_size: int = Field(10, ge=1, le=200, description="Havuzda tutulan kalıcı bağlantı sayısı")
+    max_overflow: int = Field(20, ge=0, le=400, description="Havuz dolunca açılabilecek ek bağlantı sayısı")
+    pool_timeout_seconds: float = Field(30.0, gt=0, description="Havuzdan bağlantı beklenecek azami süre")
+    pool_recycle_seconds: int = Field(1800, ge=-1, description="Bağlantı yeniden oluşturma yaşı (sn); -1 kapalı")
 
     @property
     def sqlalchemy_url(self) -> str:

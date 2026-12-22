@@ -29,7 +29,7 @@ TEKNOLOJİ FAKÜLTESİ<br>Yazılım Mühendisliği Bölümü
 
 **AegisGraph**, bankacılık işlemlerini gerçek zamanlı izleyerek dolandırıcılık girişimlerini tespit eden bir karar destek sistemidir. Sistemin çekirdeği **açıklanabilir bir kural motorudur**: her işlem, uzman bilgisine dayanan 12 kuraldan geçirilir; tetiklenen kurallar ve kanıtları analistin önüne konur. Kural katmanı, isteğe bağlı olarak bir makine öğrenmesi (LightGBM) ve graf analizi katmanıyla birleştirilebilir (**hibrit mod**); böylece kuralların yakalayamadığı koordineli saldırılar (katır ağları, dolandırıcılık halkaları) da görülür.
 
-Sistem; FastAPI tabanlı bir servis, SQLite veritabanı, canlı olay akışı (SSE), otonom bir soruşturma ajanı, PDF raporlama ve web tabanlı SOC panosundan oluşur. Windows masaüstü istemcisi **C# Windows Forms + DevExpress** ile geliştirilmiştir.
+Sistem; FastAPI tabanlı bir servis, PostgreSQL (varsayılan/test için SQLite) veritabanı, canlı olay akışı (SSE), otonom bir soruşturma ajanı, PDF raporlama ve web tabanlı SOC panosundan oluşur. Windows masaüstü istemcisi **C# Windows Forms + DevExpress** ile geliştirilmiştir.
 
 ### 1.2. Projenin Amacı
 
@@ -59,7 +59,7 @@ Sistem; FastAPI tabanlı bir servis, SQLite veritabanı, canlı olay akışı (S
 | Açıklanabilirlik | SHAP | Tekil karar açıklaması [2] |
 | Graf özellikleri | NetworkX | Ortak cihaz/IP, döngü, fan-in/fan-out |
 | Servis | FastAPI, Uvicorn, SSE | Gerçek zamanlı API ve canlı akış |
-| Veritabanı | SQLite + SQLAlchemy 2 | Taşınabilir, kurulum gerektirmez |
+| Veritabanı | PostgreSQL 16 + SQLAlchemy 2 (psycopg 3) | Eşzamanlı yazma, bağlantı havuzu, ölçeklenebilirlik; geliştirme/test için SQLite yedeği |
 | PDF | ReportLab | Türkçe karakter destekli rapor üretimi |
 | Web panosu | HTML, Tailwind, Cytoscape.js | Ağ haritası, canlı akış |
 | **Masaüstü istemci** | **C# Windows Forms + DevExpress 26.1** | Ders gereği form tabanlı arayüz |

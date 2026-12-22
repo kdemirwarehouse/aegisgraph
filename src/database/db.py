@@ -1,7 +1,8 @@
 """Veritabanı bağlantı, şema oluşturma ve toplu yükleme yönetimi.
 
-Varsayılan arka uç SQLite'tır (WAL modu + foreign key zorlaması). URL değiştirilerek
-PostgreSQL vb. kullanılabilir; bu modül dışında hiçbir yer engine oluşturmamalıdır.
+Üretim arka ucu PostgreSQL'dir (`AEGIS_DATABASE__URL=postgresql+psycopg://...`, bağlantı havuzu +
+`pool_pre_ping`). URL verilmezse yerel geliştirme/test/HF Spaces için SQLite kullanılır (WAL modu +
+foreign key zorlaması). Bu modül dışında hiçbir yer engine oluşturmamalıdır.
 """
 
 from __future__ import annotations
@@ -46,15 +47,34 @@ def _sqlite_pragmas(dbapi_conn: Any, _record: Any) -> None:
     cursor.close()
 
 
+def normalize_url(url: str) -> str:
+    """`postgres://` / `postgresql://` biçimlerini psycopg 3 sürücüsüne yönlendirir."""
+    parsed = make_url(url)
+    if parsed.drivername in ("postgres", "postgresql"):
+        parsed = parsed.set(drivername="postgresql+psycopg")
+    return parsed.render_as_string(hide_password=False)
+
+
 def create_db_engine(url: str | None = None, *, echo: bool | None = None) -> Engine:
     """Yeni bir Engine oluşturur. SQLite dosyasının klasörü yoksa yaratılır."""
     settings = get_settings()
-    url = url or settings.database.sqlalchemy_url
+    db = settings.database
+    url = normalize_url(url or db.sqlalchemy_url)
     parsed = make_url(url)
-    if parsed.get_backend_name() == "sqlite" and parsed.database not in (None, "", ":memory:"):
-        Path(parsed.database).parent.mkdir(parents=True, exist_ok=True)
+    kwargs: dict[str, Any] = {"echo": db.echo if echo is None else echo}
+    if parsed.get_backend_name() == "sqlite":
+        if parsed.database not in (None, "", ":memory:"):
+            Path(parsed.database).parent.mkdir(parents=True, exist_ok=True)
+    else:
+        kwargs.update(
+            pool_size=db.pool_size,
+            max_overflow=db.max_overflow,
+            pool_timeout=db.pool_timeout_seconds,
+            pool_recycle=db.pool_recycle_seconds,
+            pool_pre_ping=True,
+        )
 
-    engine = create_engine(url, echo=settings.database.echo if echo is None else echo)
+    engine = create_engine(url, **kwargs)
     if engine.dialect.name == "sqlite":
         event.listen(engine, "connect", _sqlite_pragmas)
     return engine
