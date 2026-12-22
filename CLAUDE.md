@@ -7,7 +7,7 @@ okuyarak başlar. Mimari kararlar burada; ayrıntılı domain kuralları `.antig
 | Modül | Kapsam |
 |---|---|
 | `config/` | Merkezi konfigürasyon ve eşik yönetimi |
-| `src/database/` | Veri modeli, şema tanımları, SQLite motoru |
+| `src/database/` | Veri modeli, şema tanımları, motor (üretim: PostgreSQL, varsayılan/test: SQLite), `migrate.py` (SQLite → PostgreSQL taşıma) |
 | `src/generator/` | Sentetik bankacılık ve fraud senaryosu motoru |
 | `src/features/` | NetworkX graf ve davranışsal özellik çıkarımı (`FeatureExtractor`) |
 | `src/rules/` | Kural motoru (`RuleEngine`, `RULES` kataloğu) ve kural benchmark'ı |
@@ -33,6 +33,11 @@ okuyarak başlar. Mimari kararlar burada; ayrıntılı domain kuralları `.antig
 - **Konfigürasyon tek kaynak:** tüm eşikler/yollar `config/settings.py` → `get_settings()`.
   Kod içine sabit eşik (0.7, 50_000 vb.) yazılmaz. Yeni parametre = yeni alan + varsayılan + doğrulayıcı.
 - **Engine yalnızca `src/database/db.py` içinde oluşturulur** (`create_db_engine` / `get_engine`).
+- **Veritabanı:** üretim arka ucu PostgreSQL (`AEGIS_DATABASE__URL=postgresql+psycopg://...`, havuz ayarları
+  `settings.database.pool_*`, `pool_pre_ping`); URL yoksa SQLite (testler, HF Spaces). Kod iki arka uçta da çalışmalı:
+  SQLite'a özgü SQL (PRAGMA vb.) yalnızca `db.py` içinde dialect koşuluyla. Mevcut veriyi taşımak:
+  `python -m src.database.migrate --target <pg-url>` (satır sayısı doğrular, ID dizilerini sıfırlar).
+  PG testi: `AEGIS_TEST_POSTGRES_URL` tanımlıysa `tests/test_migrate.py` PG hedefini de dener.
 - **Şema tek kaynak:** kolon sırası ve tipleri Pydantic `*Record` modellerinden gelir
   (`record_fields(table)`). ORM tablosu, DataFrame ve Pydantic modeli birlikte güncellenir.
 - **Para:** `amount_minor` (kuruş, int64/BigInteger). Float tutar DB'ye yazılmaz.

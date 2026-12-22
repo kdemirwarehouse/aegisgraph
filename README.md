@@ -157,6 +157,22 @@ python -m src.generator.synthetic_data --no-db                   # sadece CSV
 - `data/raw/{accounts,devices,account_devices,transactions}.csv`
 - `data/aegisgraph.db` (SQLite: `accounts`, `devices`, `account_devices`, `transactions`, `alerts`)
 
+## Veritabanı: PostgreSQL
+
+Varsayılan yerel SQLite'tır; üretim için PostgreSQL 16 önerilir (havuz + `pool_pre_ping`, eşzamanlı yazma).
+
+```bash
+# 1) PostgreSQL'i başlat (parola .env içindeki POSTGRES_PASSWORD'den gelir)
+docker compose up -d db
+# 2) Mevcut SQLite verisini (tablolar, ID'ler, alarmlar, soruşturmalar) olduğu gibi taşı; satır sayıları doğrulanır
+python -m src.database.migrate --target postgresql+psycopg://aegis:<parola>@localhost:5432/aegisgraph
+# 3) Uygulamayı PostgreSQL'e yönlendir
+$env:AEGIS_DATABASE__URL = "postgresql+psycopg://aegis:<parola>@localhost:5432/aegisgraph"
+python -m src.api.main
+```
+
+Taşıma aracı kaynağa yazmaz; hedef boş değilse `--replace` verilmedikçe durur.
+
 ## Model eğitimi
 
 ```bash
@@ -312,7 +328,7 @@ aegisgraph/
 
 - **Sentetik veri:** Metrikler (PR-AUC ≈ 0.999) sentetik senaryolar üzerindedir; gerçek veride performans daha düşük olacaktır. Sıradaki adım: IEEE-CIS / PaySim gibi açık veri setlerinde doğrulama.
 - **Money Mule:** Kurallar katır ağlarında zayıftır (recall %24.6); `0.70` alarm eşiğinde ML ile ~%75. Hesap-seviyesi graf modeli planlanıyor.
-- **Tek süreç / SQLite:** `ScoringService` durumu bellekte tutar; yatay ölçekleme için PostgreSQL + paylaşımlı özellik deposu (Redis) gerekir.
+- **Tek süreç:** `ScoringService` durumu bellekte tutar; veritabanı PostgreSQL olsa da yatay ölçekleme için paylaşımlı özellik deposu (Redis) gerekir.
 - **Kimlik doğrulama:** Yazma uçları için opsiyonel API anahtarı var; üretim için analist bazlı OAuth2/JWT ve rol bazlı yetki (RBAC) eklenmelidir.
 - **Model sürümleme / drift izleme:** MLflow ile model kaydı ve özellik dağılımı drift alarmı henüz yok.
 
