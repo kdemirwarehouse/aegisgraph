@@ -1,6 +1,7 @@
 pydantic>=2.7,<3
 pydantic-settings>=2.3,<3
 SQLAlchemy>=2.0.30,<2.1
+psycopg[binary]>=3.2,<4   # PostgreSQL sürücüsü (üretim arka ucu)
 numpy>=1.26,<3
 pandas>=2.2,<3
 Faker>=25.0
