@@ -1,5 +1,7 @@
 <div class="cover" markdown="1">
 
+<img class="logo" src="assets/firat_logo.png" alt="Fırat Üniversitesi">
+
 **FIRAT ÜNİVERSİTESİ**
 
 TEKNOLOJİ FAKÜLTESİ<br>Yazılım Mühendisliği Bölümü
@@ -17,9 +19,45 @@ TEKNOLOJİ FAKÜLTESİ<br>Yazılım Mühendisliği Bölümü
 
 **Geliştiren**<br>240541007 Abdulkadir DEMİR
 
+&nbsp;
+
+**Proje Yürütücüleri**<br>Dr. Öğr. Üyesi V. Cem BAYDOĞAN<br>Arş. Gör. Beyzanur DURMUŞ
+
+&nbsp;
+
 **ARALIK – 2026**
 
 </div>
+
+<div class="pagebreak"></div>
+
+<div class="preface" markdown="1">
+
+## ÖNSÖZ VE TEŞEKKÜR
+
+Hayatım boyunca ve bu çalışma süresince desteklerini esirgemeyen ailem ve arkadaşlarıma teşekkürü bir borç bilirim. Bu projeyi gerçekleştirme aşamasında yararlandığım her kaynağı kaynaklar kısmında bildirdiğimi taahhüt ederim.
+
+**Abdulkadir DEMİR**
+
+</div>
+
+<div class="pagebreak"></div>
+
+## İÇİNDEKİLER
+
+**1. GİRİŞ**<br>1.1. Projenin Tanıtılması<br>1.2. Projenin Amacı<br>1.3. Projenin Kapsamı<br>1.4. Kullanılacak Teknolojiler
+
+**2. PROJE PLANI**<br>2.1. Sistemin Kullanıcıları<br>2.2. GANTT İş Akış Diyagramı<br>2.3. İşlevsel İhtiyaçlar (Olmazsa Olmazlar)<br>2.4. İşlevsel Olmayan İhtiyaçlar (İlave Özellikler)<br>2.5. UML Diyagramları
+
+**3. PROJE GERÇEKLEŞTİRİLMESİ**<br>3.1. Modüllerin ve Tüm Formların Tasarımı<br>3.2. Veritabanı Tasarımı (ER Diyagramı)<br>3.3. Çıktılar ve Raporlar
+
+**4. PROJEDE ÖNGÖRÜLEN EKSİKLİKLER**<br>4.1. Planlanmış Ancak Eksik Kalan Modüller<br>4.2. İçeriği Zenginleştirecek Modüller
+
+**5. PROJE TESLİM**
+
+**6. SONUÇ**
+
+**7. KAYNAKLAR**
 
 <div class="pagebreak"></div>
 
@@ -66,7 +104,7 @@ Sistem; FastAPI tabanlı bir servis, PostgreSQL (varsayılan/test için SQLite) 
 | Paketleme | PyInstaller + IExpress (`Setup.exe`) | Tek tıkla kurulum |
 | Altyapı | Docker, GitHub Actions (ruff + pytest) | Tekrarlanabilir derleme ve test |
 
-### 1.5. Literatürdeki Dayanaklar
+#### Seçilen yaklaşımların literatür dayanakları
 
 Projede benimsenen yaklaşımların her biri için dayanak alınan çalışmalar aşağıdadır (tam künye için bkz. Bölüm 7). Cümleler, kaynakların kendi özetlerinde bildirdiği bulgularla sınırlıdır.
 
@@ -127,7 +165,7 @@ Aşağıdaki çizelge, deponun commit geçmişindeki gerçek tarihlerden türeti
 | N4 | **Tekrarlanabilirlik** | Tüm rastgelelik tohumlu (`default_rng(seed)`) |
 | N5 | **Sızıntısız değerlendirme** | Zaman bazlı train/val/test, etiket sütunları özellik üretimine giremez |
 | N6 | **Taşınabilirlik** | Python 3.10/3.11, Docker, Windows kurulum paketi |
-| N7 | **Kalite güvencesi** | 102 otomatik test, `ruff`, GitHub Actions CI |
+| N7 | **Kalite güvencesi** | 105 otomatik test, `ruff`, GitHub Actions CI |
 
 ### 2.5. UML Diyagramları
 
@@ -220,51 +258,47 @@ Canlı olay akışı, ağ haritası ve SHAP/kural gerekçeleri tek ekranda gör�
 
 **`FrmAna`** — Ana pencere: koyu (WXI Darkness) temada sol yan menü, üstte sunucu bağlantı hapı, alarm sayısı rozeti ve ekranların gömüldüğü içerik alanı.
 
-![FrmAna](assets/winforms/FrmDashboard.png)
-
-*Şekil 3.5 – FrmAna ekranı.*
-
 **`FrmDashboard`** — `TileControl` KPI'ları ve SSE ile akan canlı işlemler; kural isabetleri (R01, R06…) satırda görünür, ALERT/BLOCK satırları kırmızı vurgulanır.
 
 ![FrmDashboard](assets/winforms/FrmDashboard.png)
 
-*Şekil 3.6 – FrmDashboard ekranı.*
+*Şekil 3.5 – FrmAna penceresi içinde açık FrmDashboard ekranı.*
 
 **`FrmAlarmlar`** — `GridControl` ile alarm listesi; durum ve minimum skor filtresi, sütun filtresi ve gruplama.
 
 ![FrmAlarmlar](assets/winforms/FrmAlarmlar.png)
 
-*Şekil 3.7 – FrmAlarmlar ekranı.*
+*Şekil 3.6 – FrmAlarmlar ekranı.*
 
 **`FrmAlarmDetay`** — Kural isabetleri (sarı) ve SHAP etkenleri (ilerleme çubuğu), otonom soruşturma özeti ve analist kararı düğmeleri (Human-in-the-Loop).
 
 ![FrmAlarmDetay](assets/winforms/FrmAlarmDetay.png)
 
-*Şekil 3.8 – FrmAlarmDetay ekranı.*
+*Şekil 3.7 – FrmAlarmDetay ekranı.*
 
 **`FrmKurallar`** — Kural kataloğu ve geçerli eşik değerleri.
 
 ![FrmKurallar](assets/winforms/FrmKurallar.png)
 
-*Şekil 3.9 – FrmKurallar ekranı.*
+*Şekil 3.8 – FrmKurallar ekranı.*
 
 **`FrmGraf`** — Koyu, özel çizimli `GraphCanvas` ile hesap ağ haritası: merkez hesap, ortak cihaz ve IP blokları, oklu para akışı kenarları; radyal yerleşim, yakınlaştırma/kaydırma, hover vurgusu ve gerçek verili araç ipucu. (`DiagramControl` tuvali API ile koyulaştırılamadığı için değiştirildi.)
 
 ![FrmGraf](assets/winforms/FrmGraf.png)
 
-*Şekil 3.10 – FrmGraf ekranı.*
+*Şekil 3.9 – FrmGraf ekranı.*
 
 **`FrmSimulator`** — Senaryo seçip demo trafiği başlatma.
 
 ![FrmSimulator](assets/winforms/FrmSimulator.png)
 
-*Şekil 3.11 – FrmSimulator ekranı.*
+*Şekil 3.10 – FrmSimulator ekranı.*
 
 **`FrmRaporlar`** — `PdfViewer` ile alarm raporunun görüntülenmesi; özet rapor ve kaydetme.
 
 ![FrmRaporlar](assets/winforms/FrmRaporlar.png)
 
-*Şekil 3.12 – FrmRaporlar ekranı.*
+*Şekil 3.11 – FrmRaporlar ekranı.*
 
 ### 3.2. Veritabanı Tasarımı (ER Diyagramı)
 
@@ -283,11 +317,11 @@ Sistem iki tür **PDF** üretir: (1) tek alarm için işlem özeti, tetiklenen k
 
 ![Örnek alarm raporu (PDF)](assets/ciktilar/ornek_alarm_raporu.png)
 
-*Şekil 3.5 – Örnek alarm raporu (`docs/assets/ciktilar/ornek_alarm_raporu.pdf`).*
+*Şekil 3.12 – Örnek alarm raporu (`docs/assets/ciktilar/ornek_alarm_raporu.pdf`).*
 
 ![Örnek özet rapor (PDF)](assets/ciktilar/ornek_ozet_rapor.png)
 
-*Şekil 3.6 – Örnek özet rapor.*
+*Şekil 3.13 – Örnek özet rapor.*
 
 #### Başarım Raporu (zaman bazlı test bölmesi)
 
@@ -356,17 +390,43 @@ Proje, kaynak kodlarla birlikte `Setup.exe` kurulum paketi olarak teslim edilir.
 
 **Kurulum adımları**
 
-1. `AegisGraph-Setup.exe` dosyasını çalıştırın.
-2. Kurulum, uygulamayı `%LOCALAPPDATA%\Programs\AegisGraph` klasörüne açar ve Başlat menüsüne **AegisGraph** kısayolu ekler.
-3. Başlat menüsünden **AegisGraph**'i açın; sunucu başlar ve tarayıcıda SOC panosu (`http://127.0.0.1:8000/dashboard`) görünür.
-4. Masaüstü istemcisi için sunucu `AegisGraph.exe --no-browser` ile arka planda başlatılabilir.
-5. Kaldırmak için Başlat menüsündeki **AegisGraph'i Kaldır** kısayolunu kullanın.
+**1. Adım.** `AegisGraph-Setup.exe` dosyasını çalıştırın ve onay penceresinde **Evet** düğmesine basın.
 
-> **[EKLENECEK]** Kurulum sihirbazının adım adım ekran görüntüleri (`docs/assets/kurulum/`).
+![Kurulum onayı](assets/kurulum/01_kurulum_onayi.png)
 
-![Kurulumdan sonra açılan AegisGraph SOC panosu](assets/kurulum/01_dashboard.png)
+*Şekil 5.1 – Kurulum onayı.*
 
-*Kurulu uygulamanın SOC panosu. İşlem ve alarm akışı, hesap ağı ve seçili işlemin risk gerekçeleri aynı ekranda görünür.*
+**2. Adım.** Kurulum paketi dosyaları ayıklar; uygulama `%LOCALAPPDATA%\Programs\AegisGraph` klasörüne kurulur.
+
+![Dosyaların ayıklanması](assets/kurulum/02_ayiklama.png)
+
+*Şekil 5.2 – Dosyaların ayıklanması.*
+
+**3. Adım.** Kurulum bittiğinde bilgi penceresini **Tamam** ile kapatın.
+
+![Kurulum tamamlandı](assets/kurulum/03_tamamlandi.png)
+
+*Şekil 5.3 – Kurulumun tamamlanması.*
+
+**4. Adım.** Başlat menüsündeki **AegisGraph** klasöründe üç kısayol bulunur: uygulama, tarayıcısız sunucu (C# masaüstü istemcisi için) ve kaldırma.
+
+![Başlat menüsü kısayolları](assets/kurulum/04_baslat_menusu.png)
+
+*Şekil 5.4 – Başlat menüsü kısayolları.*
+
+**5. Adım.** **AegisGraph** kısayolunu açın. Sunucu penceresinde `Application startup complete` satırı görününce sistem hazırdır; açılış birkaç on saniye sürebilir. Varsayılan adres `http://127.0.0.1:8000` olup görseldeki örnekte 8010 portu kullanılmıştır.
+
+![Sunucu penceresi](assets/kurulum/05_sunucu_penceresi.png)
+
+*Şekil 5.5 – Sunucu penceresi.*
+
+**6. Adım.** SOC panosu tarayıcıda açılır (`/dashboard`).
+
+![SOC panosu](assets/kurulum/06_dashboard.png)
+
+*Şekil 5.6 – Kurulu uygulamanın SOC panosu: işlem akışı, hesap ağı ve risk gerekçeleri.*
+
+**Kaldırma.** Başlat menüsündeki **AegisGraph'i Kaldır** kısayolunu kullanın.
 
 **Kaynak koddan çalıştırma**
 
@@ -376,7 +436,7 @@ pip install -r requirements-dev.txt
 python -m src.generator.synthetic_data ; python -m src.models.train
 python -m src.api.main            # http://127.0.0.1:8000
 python -m src.rules.benchmark     # kural başarım raporu
-pytest                            # 102 test
+pytest                            # 105 test
 ```
 
 <div class="pagebreak"></div>
@@ -386,13 +446,15 @@ pytest                            # 102 test
 ### Projenin genel değerlendirmesi
 
 **Artıları**
+
 - Her karar **kural kimliği ve kanıt değeriyle** açıklanır; denetim ve analist güveni için güçlü bir temel sunar.
 - Kurallar, ML ve graf katmanları **ayrı ve değiştirilebilir**; mod tek ayarla seçilir.
 - Kurallar sayısal olarak ölçülür; zayıf kurallar veriyle **budanır** (R09 çıkarıldı, R10 düzeltildi).
 - Zaman bazlı değerlendirme ve etiket sızıntısı koruması sayesinde sonuçlar dürüsttür.
-- 102 otomatik test ve CI ile geliştirme güvenlidir.
+- 105 otomatik test ve CI ile geliştirme güvenlidir.
 
 **Eksileri**
+
 - Veri sentetiktir; kural eşikleri gerçek müşteri davranışına yeniden ayarlanmalıdır.
 - Kural tabanlı katman katır ağlarında zayıftır (%24,6); hibrit/graf katmanına ihtiyaç duyar.
 - Masaüstü istemci Setup paketine dahil değildir; ayrı derlenir.
@@ -435,10 +497,19 @@ Bu proje, nesne tabanlı programlamayı ders notlarından çıkarıp gerçek bir
 15. Deloitte. *Optimizing rule-based transaction monitoring systems.* <https://www2.deloitte.com/content/dam/Deloitte/de/Documents/finance/Deloitte-Optimizing-rule-based-transaction-monitoring-systems.pdf>
 16. PayPal. *Rules vs machine learning for effective fraud prevention* (sektör yazısı, hakemsiz). <https://www.paypal.com/us/brc/article/fraud-prevention-with-rules-vs-machine-learning>
 
+**GitHub depoları**
+
+17. AegisGraph kaynak kodu. <https://github.com/kdemirwarehouse/aegisgraph>
+18. LightGBM. <https://github.com/microsoft/LightGBM>
+19. SHAP. <https://github.com/shap/shap>
+20. NetworkX. <https://github.com/networkx/networkx>
+21. FastAPI. <https://github.com/fastapi/fastapi>
+22. Cytoscape.js. <https://github.com/cytoscape/cytoscape.js>
+
 **Teknik dokümantasyon**
 
-17. DevExpress. *WinForms Data Grid (GridControl).* <https://docs.devexpress.com/WindowsForms/3455>
-18. DevExpress. *Get Started with WinForms PDF Viewer (.NET).* <https://docs.devexpress.com/WindowsForms/405119>
-19. DevExpress. *DevExtreme jQuery/JS – Licensing.* <https://js.devexpress.com/jquery/documentation/26_1/guide/common/licensing/>
+23. DevExpress. *WinForms Data Grid (GridControl).* <https://docs.devexpress.com/WindowsForms/3455>
+24. DevExpress. *Get Started with WinForms PDF Viewer (.NET).* <https://docs.devexpress.com/WindowsForms/405119>
+25. DevExpress. *DevExtreme jQuery/JS – Licensing.* <https://js.devexpress.com/jquery/documentation/26_1/guide/common/licensing/>
 
 **Not:** 15 ve 16 numaralı kaynaklar sektör/pazarlama yazılarıdır; bulguları yönlendirici kabul edilmeli, hakemli kaynakların yerine geçmez.

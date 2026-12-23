@@ -39,7 +39,10 @@ pre code { background: none; }
 img { max-width: 100%; display: block; margin: 8pt auto; page-break-inside: avoid; }
 blockquote { border-left: 4px solid #d9a441; background: #fff8e8; margin: 8pt 0; padding: 4pt 10pt; }
 em { color: #444; }
-.cover { text-align: center; padding-top: 30mm; }
+.cover { text-align: center; padding-top: 10mm; }
+.cover img.logo { width: 40mm; margin: 0 auto 8mm; }
+.preface h2 { text-align: center; border: none; }
+.preface p:last-child { text-align: right; }
 .pagebreak { page-break-after: always; }
 a { color: #7a1530; word-break: break-all; }
 """
